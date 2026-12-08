@@ -12,7 +12,7 @@ Theme: Interstellar-style black hole + space-elevator "ladder" journey, ASCII ar
   - `#work`, `#inventory`, `#signal` (contact form → Netlify Forms).
   - ORBIT AI guide: `FACTS` + `SYSTEM` prompt in the page; server copy in `netlify/functions/chat.mjs`.
   - `SFX`: Web Audio synthesized sound, off by default.
-- `netlify/functions/chat.mjs` — calls the Anthropic API with `ANTHROPIC_API_KEY` (server-side only).
+- `netlify/functions/chat.mjs` — calls Gemini with `GEMINI_API_KEY` (free tier) or Claude with `ANTHROPIC_API_KEY`, server-side only.
 - `netlify.toml` — Netlify config. No build step.
 
 ## Run locally

@@ -13,9 +13,9 @@ netlify.toml                Netlify config
 1. **Put it on GitHub.** Create a repo (e.g. `portfolio`) and upload these files, keeping the folder structure.
 2. **Connect Netlify.** app.netlify.com → *Add new site → Import from Git* → pick the repo → Deploy. No build command needed.
 3. **Turn on the AI guide.**
-   - Get an API key at console.anthropic.com (add a small credit and set a monthly spend limit).
-   - Netlify → *Site configuration → Environment variables* → add `ANTHROPIC_API_KEY`.
-   - Optional: `ORBIT_MODEL` to change the model (default `claude-haiku-5-5`, cheap and fast).
+   - Free option: get a key at aistudio.google.com/apikey and add it in Netlify → *Site configuration → Environment variables* as `GEMINI_API_KEY`.
+   - Or use Claude: add `ANTHROPIC_API_KEY` instead (billing needed). Gemini wins if both are set.
+   - Optional: `ORBIT_MODEL` to change the model (default `gemini-2.5-flash`, or `claude-haiku-5-5` with the Claude key).
    - Redeploy. ORBIT's badge switches to "● AI · live".
 4. **Get form messages in your inbox.**
    - Netlify → *Forms* → enable form detection, then redeploy. The `contact` form appears.
