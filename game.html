@@ -33,6 +33,14 @@
   #hack{left:50%;transform:translateX(-50%);bottom:22%;width:26%;display:none}
   #sub{left:50%;transform:translateX(-50%);bottom:9%;width:72%;text-align:center;color:var(--ink);text-shadow:0 0 8px #000,0 0 3px #000;opacity:0;transition:opacity .4s;font-size:clamp(10px,1.4vw,14px)}
   #state{right:2.2%;top:3%;text-align:right;line-height:1.7}
+  #miniMap{right:2.2%;top:11%;width:11%;aspect-ratio:1;border:1px solid rgba(255,154,60,.35);background:rgba(2,8,6,.6);display:none;image-rendering:pixelated}
+  #mapOv{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,5,.78);z-index:4;pointer-events:none}
+  #mapOv.on{display:flex}
+  #mapBox{width:80%;text-align:center}
+  #mapHd{color:var(--hot);letter-spacing:.2em;font-size:clamp(10px,1.4vw,14px);margin-bottom:6px}
+  #mapHd small{color:var(--dim);margin-left:12px;letter-spacing:.06em}
+  #mapC{max-width:100%;max-height:76vh;width:auto;height:auto;border:1px solid rgba(255,154,60,.35);background:rgba(2,8,6,.6)}
+  #mapLg{margin-top:6px;font-size:clamp(8px,1vw,11px);color:var(--dim)}
   #chapter{left:0;right:0;top:30%;text-align:center;opacity:0;transition:opacity 1s}
   #chapter small{display:block;letter-spacing:.4em;color:var(--dim);font-size:clamp(9px,1.2vw,12px);margin-bottom:8px}
   #chapter b{font-weight:500;font-size:clamp(18px,3.6vw,40px);letter-spacing:.3em;color:var(--hot);text-shadow:0 0 24px rgba(255,154,60,.5)}
@@ -86,6 +94,8 @@
     <div>TORCH <span id="torchOn"></span></div><div class="bar"><i id="batI"></i></div>
   </div>
   <div class="hud" id="hudBR"><canvas id="tracker" width="220" height="220"></canvas></div>
+  <canvas class="hud" id="miniMap" width="168" height="168"></canvas>
+  <div id="mapOv"><div id="mapBox"><div id="mapHd">STATION MAP <small>M close · N minimap</small></div><canvas id="mapC" width="1008" height="728"></canvas><div id="mapLg">▲ you · ◆ log terminal · ◇ airlock · red door locked · green door open · lighter = raised deck · darker = sunken · ≡ stairs · ? last known threat · pulsing ring = objective</div></div></div>
   <div class="hud" id="prompt"></div>
   <div class="hud" id="hack"><div id="hackT">HACKING…</div><div class="bar"><i id="hackI" style="width:0"></i></div></div>
   <div class="hud" id="sub"></div>
@@ -99,7 +109,7 @@
        Recover <b style="color:var(--ink)">five trace logs</b>, the personnel file of <b style="color:var(--ink)">Sankalp Mohanty</b>, then reach the airlock. It learns where you hide.</p>
     <div class="keys">
       <span><b>W A S D</b> move</span><span><b>MOUSE</b> look (drag or arrows)</span><span><b>SHIFT</b> sprint (loud)</span><span><b>C</b> crouch (quiet)</span>
-      <span><b>F</b> torch</span><span><b>E</b> hack · hide · open</span><span><b>G</b> throw decoy</span><span><b>TAB</b> datapad · <b>M</b> mute</span><span><b>CLICK / SPACE</b> fire</span><span><b>V</b> frag grenade</span><span><b>1 · 2 · Q</b> pistol · shotgun</span><span></span>
+      <span><b>F</b> torch</span><span><b>E</b> hack · hide · open</span><span><b>G</b> throw decoy</span><span><b>TAB</b> datapad · <b>M</b> map · <b>N</b> minimap · <b>U</b> mute</span><span><b>CLICK / SPACE</b> fire</span><span><b>V</b> frag grenade</span><span><b>1 · 2 · Q</b> pistol · shotgun</span><span></span>
     </div>
     <div class="btns">
       <button id="startBtn">▶ Enter the station</button>
@@ -149,7 +159,7 @@
    Inspired by the genre of stalker-horror; not affiliated with any film
    or game franchise.
    ===================================================================== */
-const DATA = {"map": ["########################################################################", "########################################################################", "##T.P.P.PLP.P..#..L..c...........T#.................T#...c.....L.c..c.##", "##.............#........n.c.......#...R..R.cR..R..R..#..c...........n.##", "##............L#.....c.c..c.......#...R..R..R..R..R..#.......cc.......##", "##..s..........#..cc..cc......c...#...R..R..R..R..R..#....L#####.....c##", "##.............#........c.....cc..#...R..Rn.R..R..Rc.#.....#####......##", "##.......###.##1...cc.......cc.c..2........c..c............#####..c..c##", "##.............#......cc.c.ccc....#...........c......#.c...#####..c...##", "##.............#.......c.cc..cc...#...R..R..R..R..R.L#.....#####L.....##", "##.............#......nc..c.......#L..R..R..Rc.R..R..#.....n..c.......##", "##.............#...c.........c....#...R..R..R..R..R..#...c............##", "##.L.....n.....#..L......Lc....c.c#.......L..........#..L.............##", "#######.##############1#######################2###################2#####", "##......L.....L#######.#######################.###################.#####", "##.............#######.#######################.###################.#####", "##.RRR...RRRRR.#######.#######################.###################.#####", "##.............#######.#####...L.........L..##.###################.#####", "##.RRR...RRRRR.#######.#####..n.............##.###################.#####", "##.c...........#######.#####...##.....n##...##.###################.#####", "##.......Lc....#######.#####L..##......##...##.###################.#####", "######.####.##########.#####................##.###################.#####", "##....................................................................##", "##.................................##.................................##", "##.................................##.....................a...........##", "##....................................................................##", "########3###########3#######................######4#############4#######", "##.cL......L.....L.....c...#L..##.....L##...###......cL.cc..L.......L.##", "##.......#......#..........#...##......##...###c......................##", "##c......#......#..........#....L...........###.........c.......c.....##", "##.......#......#..c.....c.#.............L..###.c........c.c......c.c.##", "##......n#......#.........L###.#####.#####.####.......c...............##", "##.......#L.....#.......c..###.#####.#####.####..c...c...c..c....c....##", "##L...c....................###.#####.#####.####.ccc...c.....cc.......L##", "##.......#......#..........##.................#c.......c.c............##", "##.......#.....c#L.........###.#####.#####.####...........cn.c........##", "##c......#.....c#..........###.#####.#####.####.............c....c....##", "##.......#......#..c.......###.#####.#####.####...c.........c..c.c....##", "##..c....#c.....#.c........3.....n............4..c..c...........c.c....X", "##.......#..c...#c.....cc..###.#####.#####.####..c....c..c............##", "##L......#......#..........###.#####.#####.####.....c...c.c...........##", "##c........................###.#####.#####n####....c..................##", "##.........Lc.............c##.................#cc...c.cc.........cc...##", "#####.######.#######.###L#####.#####.#####.####.........n...c.cc.....c##", "##....L....................###.#####.#####.####L.c....c...c...........##", "##..c......c.............c.###.#####.#####.####.............c...c.....##", "##............c....c......c#.................##.c..cc..c.c............##", "##..........c.............c###.#####.#####.####..................c....##", "##.....c...................####################..c....c.c..cc...cc....##", "##T..L......L..c...L.......####################.......c.L..n......L..T##", "########################################################################", "########################################################################"], "wp": [[14, 12, "cryo deck"], [7, 4, "cryo deck"], [3, 10, "cryo deck"], [11, 6, "cryo deck"], [9, 11, "cryo deck"], [2, 5, "cryo deck"], [14, 2, "cryo deck"], [9, 19, "plant room"], [14, 20, "plant room"], [3, 20, "plant room"], [12, 15, "plant room"], [3, 14, "plant room"], [17, 2, "cargo hold"], [32, 3, "cargo hold"], [30, 10, "cargo hold"], [18, 9, "cargo hold"], [25, 5, "cargo hold"], [23, 12, "cargo hold"], [38, 7, "data core"], [49, 2, "data core"], [45, 9, "data core"], [42, 3, "data core"], [51, 11, "data core"], [35, 2, "data core"], [35, 12, "data core"], [54, 11, "reactor annex"], [69, 11, "reactor annex"], [67, 3, "reactor annex"], [61, 10, "reactor annex"], [55, 4, "reactor annex"], [63, 23, "main concourse"], [9, 23, "main concourse"], [24, 25, "main concourse"], [52, 24, "main concourse"], [37, 25, "main concourse"], [36, 28, "atrium"], [31, 23, "atrium"], [40, 23, "atrium"], [30, 30, "atrium"], [42, 30, "atrium"], [34, 18, "atrium"], [43, 18, "atrium"], [30, 40, "service tunnels"], [44, 46, "service tunnels"], [42, 37, "service tunnels"], [36, 33, "service tunnels"], [37, 42, "service tunnels"], [28, 46, "service tunnels"], [30, 31, "service tunnels"], [7, 36, "quarantine ward"], [14, 27, "quarantine ward"], [19, 34, "quarantine ward"], [24, 29, "quarantine ward"], [3, 29, "quarantine ward"], [4, 49, "quarantine ward"], [22, 49, "quarantine ward"], [12, 48, "quarantine ward"], [20, 42, "quarantine ward"], [25, 38, "quarantine ward"], [2, 42, "quarantine ward"], [14, 38, "quarantine ward"], [58, 41, "dock 9"], [51, 39, "dock 9"], [69, 27, "dock 9"], [68, 40, "dock 9"], [51, 30, "dock 9"], [63, 33, "dock 9"], [50, 49, "dock 9"], [61, 49, "dock 9"], [58, 27, "dock 9"], [69, 48, "dock 9"]], "tl": [[2, 2], [33, 2], [52, 2], [2, 49], [69, 49]], "sp": [[3, 2], [33, 3], [52, 3], [3, 49], [68, 49]], "zr": {"CRYO DECK": [2, 2, 14, 12], "CARGO HOLD": [16, 2, 33, 12], "DATA CORE": [35, 2, 52, 12], "REACTOR ANNEX": [54, 2, 69, 12], "PLANT ROOM": [2, 14, 14, 20], "ATRIUM": [28, 17, 43, 30], "MAIN CONCOURSE": [2, 22, 69, 25], "SERVICE TUNNELS": [28, 31, 45, 49], "QUARANTINE WARD": [2, 27, 26, 49], "DOCK 9": [47, 27, 69, 49]}, "hz": {"CRYO DECK": 2.0, "CARGO HOLD": 2.9, "DATA CORE": 2.1, "REACTOR ANNEX": 3.5, "PLANT ROOM": 1.8, "ATRIUM": 3.5, "MAIN CONCOURSE": 2.3, "SERVICE TUNNELS": 1.3, "QUARANTINE WARD": 1.7, "DOCK 9": 3.2}, "start": [4, 5], "astart": [58, 24]};
+const DATA = {"map": ["########################################################################", "########################################################################", "##T.PLP.P.PLP..#..c..nL.ccc......T#..L...c...nL.....T#............L...##", "##.............#c...c.............#...R..R..R..R..R..#................##", "##.............#...c..c.c.c..c....#...R..R..R..R..R..#.......L.c......##", "##..s..........#....c..c.c..ccc...#...R..R..R..R..R..#.....#####......##", "##.............#..c.......c.c.....#...Rc.R..R..R..R..#.....#####c....L##", "##.......###.##1...............c..2..................L.....#####.n....##", "##.............#.........c.cc.c...#.................c#....L#####......##", "##.............#..........ccc.....#...R..R..R..R..R..#.....#####......##", "##.............#L..cnccccc.c...c..#L..R.cR..R..Rc.Rc.#................##", "##.............#...........c...c.c#..cR..R..R..R..R..#................##", "##L............#...c.....c....cL..#.....L............#L.c............L##", "#######.##############1#######################2###################2#####", "##........L....#######.#######################.###################.#####", "##.....n...c...#######.#######################.###################.#####", "##.RRR...RRRRR.#######.#######################.###################.#####", "##...........c.#######.#####L.....L.........##.###################.#####", "##cRRR...RRRRR.#######.#####................##.###################.#####", "##.c...........#######.#####...##.....L##...##.###################.#####", "##...L....c..L.#######.#####...##......##...##.###################.#####", "######.####.##########.#####................##.###################.#####", "##....................................................................##", "##.................................##.................................##", "##.................................##.....................a...........##", "##....................................................................##", "########3###########3#######................######4#############4#######", "##.c...........L...........#...##......##...###......c.L.....c.....cc.##", "##.......#......#.........L#...##......##...###..........c............##", "##..c....#c.....#..........#...L............###L..c..c.........c......##", "##L......#......#.......c..#.....n.......L..###.c......c...c........c.##", "##.......#....cc#..c.......###.###########.####.cc............c...c.c.##", "##......L#.....c#L.......c.###.#####.#####.####..c..cc....c.....cc..cc##", "##....c.............c.c...c###.#####.#####.####...c..n.c..............##", "##.......#......#.........L##.................#..c......c........cn..L##", "##.......#..c...#c.........###.#####.#####.####c.....c.cc...c....c....##", "##......n#......#..........###.#####.#####.####.......................##", "##.......#.c....#..c.......###.#####.#####.####..ccc.......cc..c......##", "##.......#......#.c........3..................4....c..c...ccc....c.....X", "##.......#......#L.........###.#####.#####.####......ccc...c.cc.......##", "##.c.....#L.....#..c.......###.#####.#####.####....c....c......c.cc...##", "##.............n....c.c...L###.#####.#####.####...n..c..c..c...c......##", "##.........c.........L.....##.................#c..c........c..........##", "#####.######.#######c###.#####.#####.#####.####..cc.c.......c..c...c.c##", "##.....L..c..Lc............###.#####.#####.####..................c.c..##", "##..........c.........n....###.#####.#####.####.................n.....##", "##..............c.....c....#...n.............##L.c.....c..c...........##", "##....c...c...cc...........###.#####.#####.####.c...........c.........##", "##.........................####################...c.....cc...cc..c....##", "##T.....L..................####################....c.L....cc..cL.....T##", "########################################################################", "########################################################################"], "wp": [[2, 6, "cryo deck"], [12, 6, "cryo deck"], [13, 12, "cryo deck"], [7, 12, "cryo deck"], [14, 2, "cryo deck"], [9, 3, "cryo deck"], [14, 19, "plant room"], [7, 20, "plant room"], [12, 14, "plant room"], [4, 17, "plant room"], [16, 8, "cargo hold"], [25, 7, "cargo hold"], [31, 3, "cargo hold"], [21, 3, "cargo hold"], [32, 12, "cargo hold"], [21, 11, "cargo hold"], [48, 5, "data core"], [40, 6, "data core"], [38, 12, "data core"], [52, 9, "data core"], [46, 11, "data core"], [35, 2, "data core"], [56, 5, "reactor annex"], [62, 11, "reactor annex"], [69, 3, "reactor annex"], [55, 12, "reactor annex"], [61, 2, "reactor annex"], [42, 24, "main concourse"], [58, 22, "main concourse"], [18, 22, "main concourse"], [2, 24, "main concourse"], [30, 25, "main concourse"], [68, 24, "main concourse"], [30, 25, "atrium"], [31, 18, "atrium"], [42, 24, "atrium"], [39, 17, "atrium"], [38, 42, "service tunnels"], [42, 47, "service tunnels"], [30, 32, "service tunnels"], [30, 43, "service tunnels"], [36, 36, "service tunnels"], [45, 38, "service tunnels"], [42, 31, "service tunnels"], [19, 42, "quarantine ward"], [7, 38, "quarantine ward"], [26, 46, "quarantine ward"], [21, 33, "quarantine ward"], [2, 47, "quarantine ward"], [10, 31, "quarantine ward"], [2, 28, "quarantine ward"], [10, 45, "quarantine ward"], [16, 27, "quarantine ward"], [14, 36, "quarantine ward"], [26, 29, "quarantine ward"], [25, 38, "quarantine ward"], [17, 49, "quarantine ward"], [69, 45, "dock 9"], [56, 37, "dock 9"], [51, 47, "dock 9"], [52, 28, "dock 9"], [47, 38, "dock 9"], [65, 39, "dock 9"], [65, 30, "dock 9"], [60, 46, "dock 9"], [35, 17, "north mezzanine"], [43, 18, "north mezzanine"], [35, 29, "south mezzanine"], [39, 30, "south mezzanine"], [27, 7, "crane deck"], [63, 3, "reactor gantry"], [67, 4, "reactor gantry"], [62, 43, "control gantry"], [67, 46, "control gantry"], [23, 46, "morgue pit"]], "tl": [[2, 2], [33, 2], [52, 2], [2, 49], [69, 49]], "sp": [[3, 2], [33, 3], [52, 3], [3, 49], [68, 49]], "zr": {"CRYO DECK": [2, 2, 14, 12], "CARGO HOLD": [16, 2, 33, 12], "DATA CORE": [35, 2, 52, 12], "REACTOR ANNEX": [54, 2, 69, 12], "PLANT ROOM": [2, 14, 14, 20], "ATRIUM": [28, 17, 43, 30], "MAIN CONCOURSE": [2, 22, 69, 25], "SERVICE TUNNELS": [28, 31, 45, 49], "QUARANTINE WARD": [2, 27, 26, 49], "DOCK 9": [47, 27, 69, 49]}, "hz": {"CRYO DECK": 2.0, "CARGO HOLD": 2.9, "DATA CORE": 2.1, "REACTOR ANNEX": 3.5, "PLANT ROOM": 1.8, "ATRIUM": 3.5, "MAIN CONCOURSE": 2.3, "SERVICE TUNNELS": 1.3, "QUARANTINE WARD": 1.7, "DOCK 9": 3.2}, "start": [4, 5], "astart": [58, 24], "fh": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -2, -2, -2, -2, -2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -2, -2, -2, -2, -2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -2, -2, -2, -2, -2, -2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -2, -2, -2, -2, -2, -2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -2, -2, -2, -2, -2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "st": [[29, 21, 0, -1, 0.0, 0.6], [30, 21, 0, -1, 0.0, 0.6], [29, 20, 0, -1, 0.6, 1.2], [30, 20, 0, -1, 0.6, 1.2], [29, 19, 0, -1, 1.2, 1.8], [30, 19, 0, -1, 1.2, 1.8], [41, 21, 0, -1, 0.0, 0.6], [42, 21, 0, -1, 0.0, 0.6], [41, 20, 0, -1, 0.6, 1.2], [42, 20, 0, -1, 0.6, 1.2], [41, 19, 0, -1, 1.2, 1.8], [42, 19, 0, -1, 1.2, 1.8], [36, 26, 0, 1, 0.0, 0.6], [37, 26, 0, 1, 0.0, 0.6], [36, 27, 0, 1, 0.6, 1.2], [37, 27, 0, 1, 0.6, 1.2], [36, 28, 0, 1, 1.2, 1.8], [37, 28, 0, 1, 1.2, 1.8], [21, 7, 1, 0, 0.0, 0.45], [21, 8, 1, 0, 0.0, 0.45], [22, 7, 1, 0, 0.45, 0.9], [22, 8, 1, 0, 0.45, 0.9], [23, 7, 1, 0, 0.9, 1.35], [23, 8, 1, 0, 0.9, 1.35], [56, 3, 1, 0, 0.0, 0.45], [56, 4, 1, 0, 0.0, 0.45], [57, 3, 1, 0, 0.45, 0.9], [57, 4, 1, 0, 0.45, 0.9], [58, 3, 1, 0, 0.9, 1.35], [58, 4, 1, 0, 0.9, 1.35], [59, 3, 1, 0, 1.35, 1.8], [59, 4, 1, 0, 1.35, 1.8], [55, 43, 1, 0, 0.0, 0.45], [55, 44, 1, 0, 0.0, 0.45], [56, 43, 1, 0, 0.45, 0.9], [56, 44, 1, 0, 0.45, 0.9], [57, 43, 1, 0, 0.9, 1.35], [57, 44, 1, 0, 0.9, 1.35], [19, 46, -1, 0, -0.45, 0.0], [19, 47, -1, 0, -0.45, 0.0], [20, 46, -1, 0, -0.9, -0.45], [20, 47, -1, 0, -0.9, -0.45]]};
 const MAPSRC = DATA.map, WPS = DATA.wp, TL = DATA.tl, SP = DATA.sp;
 const MW = MAPSRC[0].length, MH = MAPSRC.length, CH = 1.7, ZR = DATA.zr, HZ = DATA.hz, START = DATA.start, ASTART = DATA.astart;
 const grid = MAPSRC.map(r => r.split(''));
@@ -196,6 +206,17 @@ const HT = new Float32Array(MW*MH).fill(CH), HSET = new Uint8Array(MW*MH);
 ZONES.forEach(z => { const h = HZ[z.n]; if (!h) return; for (let y = z.r[1]; y <= z.r[3]; y++) for (let x = z.r[0]; x <= z.r[2]; x++){ const k = y*MW + x; if (!HSET[k] && !'1234X'.includes(grid[y][x])){ HT[k] = h; HSET[k] = 1; } } });
 const hAt = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? CH : HT[(y|0)*MW + (x|0)];
 function wallH(x, y){ let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++){ const nx = x+i, ny = y+j; if (nx>=0&&ny>=0&&nx<MW&&ny<MH && grid[ny][nx] !== '#') m = Math.max(m, HT[ny*MW+nx]); } return m || CH; }
+
+/* ---------- floor elevation: flat decks, stairs (linear ramps) ---------- */
+const HF = new Float32Array(MW*MH), STAIRS = {};
+DATA.fh.forEach((row, y) => row.forEach((v, x) => { HF[y*MW + x] = v*0.45; }));
+DATA.st.forEach(([x, y, dx, dy, lo, hi]) => { STAIRS[y*MW + x] = {dx, dy, lo, hi}; HF[y*MW + x] = (lo + hi)/2; });
+function fz(x, y){
+  const ix = x | 0, iy = y | 0; if (x < 0 || y < 0 || ix >= MW || iy >= MH) return 0;
+  const k = iy*MW + ix, st = STAIRS[k]; if (!st) return HF[k];
+  const u = (x - ix - .5)*st.dx + (y - iy - .5)*st.dy + .5; return st.lo + (st.hi - st.lo)*clamp(u, 0, 1);
+}
+function wallB(x, y){ let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++){ const nx = x+i, ny = y+j; if (nx>=0&&ny>=0&&nx<MW&&ny<MH && grid[ny][nx] !== '#'){ const k = ny*MW+nx, st = STAIRS[k]; m = Math.min(m, st ? st.lo : HF[k]); } } return m; }
 const NOTE_ROOM = WPS.map(w => w[2]);
 
 /* ---------- grid helpers ---------- */
@@ -210,7 +231,7 @@ function bfs(sx, sy, tx, ty){
     const c = q[h], x = c % MW, y = (c / MW) | 0; if (x === tx && y === ty) break;
     for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
       const nx = x+dx, ny = y+dy; if (nx<0||ny<0||nx>=MW||ny>=MH) continue;
-      const ni = ny*MW+nx; if (prev[ni] !== -1 || blocks(grid[ny][nx])) continue; prev[ni] = c; q.push(ni);
+      const ni = ny*MW+nx; if (prev[ni] !== -1 || blocks(grid[ny][nx]) || Math.abs(HF[ni] - HF[c]) > 0.7) continue; prev[ni] = c; q.push(ni);
     }
   }
   const ti = ty*MW+tx; if (prev[ti] === -1) return [];
@@ -220,6 +241,7 @@ function bfs(sx, sy, tx, ty){
 /* ---------- state ---------- */
 const P = {x:START[0]+.5,y:START[1]+.5,a:0.2,pitch:0,stam:100,bat:100,crouch:false,ch:0.88,flash:true,hidden:false,hideCell:null,hideA:0,moving:false,sprint:false,tired:false,bob:0,decoys:0};
 const A = {x:ASTART[0]+.5,y:ASTART[1]+.5,a:Math.PI,state:'patrol',path:[],target:null,wait:0,repath:0,moving:false,lost:0,search:0,lockT:0,seenEnter:false,anim:0,lastSeen:null,ph:0,stun:0,dmg:0,dmgMax:100,fleeT:0,lungeT:0,lungeCd:0,hitFlash:0};
+P.fz = fz(P.x, P.y); A.fz = fz(A.x, A.y);
 const W = {cur:'pistol', pistol:8, shell:0, frags:1, hasSG:false, cd:0, kick:0, noiseT:0, noiseR:0, flashT:0};
 function hash(a,b,c){ let h = (a*374761393 + b*668265263 + (c||0)*2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 let loop = 1, runT = 0, mode = 'title', paused = false, dead = false, shake = 0, hack = null, subT = 0, last = performance.now(), alarm = 0, T = 0;
@@ -385,16 +407,47 @@ let TRIMMAT = null;
 const DOORS = {}, INT = [], PICKUPS = [], LAMPS = [], SCREENS = [];
 let wallMesh, crateMesh, floorMesh;
 function build(){
-  makeTextures();
+  makeTextures(); TEX.floor.repeat.set(1, 1);
   const lam = (o) => new THREE.MeshLambertMaterial(o);
   TRIMMAT = new THREE.MeshStandardMaterial({color:0x4a443d, roughness:0.5, metalness:0.65});
   // floor + ceiling
-  floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), std(TEX.floor, 1.3, 0.45, 0.45)); floorMesh.rotation.x = -Math.PI/2; floorMesh.position.set(MW/2, 0, MH/2); floorMesh.receiveShadow = true; scene.add(floorMesh);
+  /* floor is built per cell below (needs per-cell heights) */
   const dummy = new THREE.Object3D(), col = new THREE.Color();
   const ccells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (grid[y][x] !== '#') ccells.push([x,y]);
   const ceilMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1), lam({map:TEX.ceil}), ccells.length); ceilMesh.frustumCulled = false;
   ccells.forEach(([x,y],i) => { dummy.position.set(x+.5, hAt(x,y), y+.5); dummy.rotation.set(Math.PI/2,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); ceilMesh.setMatrixAt(i, dummy.matrix); });
   scene.add(ceilMesh);
+  // ---- floor: flat cells at their deck height, stairs as three treads per cell ----
+  const flatCells = ccells.filter(([x,y]) => !STAIRS[y*MW+x]);
+  floorMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1), std(TEX.floor, 1.3, 0.45, 0.45), flatCells.length); floorMesh.frustumCulled = false; floorMesh.receiveShadow = true;
+  flatCells.forEach(([x,y],i) => { dummy.position.set(x+.5, HF[y*MW+x], y+.5); dummy.rotation.set(-Math.PI/2,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); floorMesh.setMatrixAt(i, dummy.matrix); });
+  scene.add(floorMesh);
+  const treads = [], nosing = [];
+  for (const k in STAIRS){ const st = STAIRS[k], x = k % MW, y = (k / MW) | 0;
+    for (let j = 0; j < 3; j++){ const top = st.lo + (st.hi - st.lo)*(j + 1)/3, c = -0.5 + (j + .5)/3, cf = -0.5 + j/3 + 0.02;
+      treads.push({x:x+.5 + st.dx*c, z:y+.5 + st.dy*c, y:(top + st.lo)/2, h:top - st.lo, sx:st.dx ? 1/3 : 1, sz:st.dx ? 1 : 1/3});
+      nosing.push({x:x+.5 + st.dx*cf, z:y+.5 + st.dy*cf, y:top + 0.007, sx:st.dx ? 0.05 : 0.96, sz:st.dx ? 0.96 : 0.05}); } }
+  const trm = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), std(TEX.floor, 0.8, 0.5, 0.5), Math.max(1, treads.length)); trm.frustumCulled = false; trm.castShadow = trm.receiveShadow = true;
+  treads.forEach((t,i) => { dummy.position.set(t.x, t.y, t.z); dummy.rotation.set(0,0,0); dummy.scale.set(t.sx, Math.max(0.02, t.h), t.sz); dummy.updateMatrix(); trm.setMatrixAt(i, dummy.matrix); col.setRGB(0.95, 0.95, 0.9); trm.setColorAt(i, col); }); scene.add(trm);
+  const nsm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.014, 1), new THREE.MeshBasicMaterial({color:0xc8782a}), Math.max(1, nosing.length)); nsm.frustumCulled = false;
+  nosing.forEach((t,i) => { dummy.position.set(t.x, t.y, t.z); dummy.rotation.set(0,0,0); dummy.scale.set(t.sx, 1, t.sz); dummy.updateMatrix(); nsm.setMatrixAt(i, dummy.matrix); }); scene.add(nsm);
+  // ---- cliff faces (deck edges, stair stringers) and railings along open drops ----
+  const ext = k => STAIRS[k] ? [STAIRS[k].lo, STAIRS[k].hi] : [HF[k], HF[k]];
+  const risers = [], rails = [];
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if (grid[y][x] === '#') continue;
+    for (const [dx,dy] of [[1,0],[0,1]]){ const nx = x+dx, ny = y+dy; if (nx >= MW || ny >= MH || grid[ny][nx] === '#') continue;
+      const a = y*MW+x, b = ny*MW+nx; if (Math.abs(HF[a] - HF[b]) <= 0.7) continue;
+      const ea = ext(a), eb = ext(b), bot = Math.min(ea[0], eb[0]), top = Math.max(ea[1], eb[1]), bx = (x + nx)/2 + .5, bz = (y + ny)/2 + .5;
+      risers.push({x:bx, z:bz, y:(bot + top)/2, h:top - bot, alongX:!!dx});
+      const hi = HF[a] > HF[b] ? a : b; if (STAIRS[hi]) continue;   // rails only where a flat deck drops away
+      const sgn = hi === a ? -1 : 1, rx = bx + (dx ? sgn*0.07 : 0), rz = bz + (dy ? sgn*0.07 : 0), hb = HF[hi];
+      for (const ry of [0.95, 0.5]) rails.push({x:rx, z:rz, y:hb + ry, along:dx ? 'z' : 'x', len:1.0, w:0.035, h:0.035});
+      rails.push({x:rx, z:rz, y:hb + 0.475, along:'p', len:0.95, w:0.05, h:0.05}); } }
+  if (risers.length){ const rm = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), std(TEX.wall, 1.2, 0.8, 0.2), risers.length); rm.frustumCulled = false; rm.castShadow = rm.receiveShadow = true;
+    risers.forEach((r,i) => { dummy.position.set(r.x, r.y, r.z); dummy.rotation.set(0,0,0); dummy.scale.set(r.alongX ? 0.05 : 1, Math.max(0.02, r.h), r.alongX ? 1 : 0.05); dummy.updateMatrix(); rm.setMatrixAt(i, dummy.matrix); col.setRGB(0.62, 0.62, 0.58); rm.setColorAt(i, col); }); scene.add(rm); }
+  if (rails.length){ const rl = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), TRIMMAT, rails.length); rl.frustumCulled = false; rl.castShadow = true;
+    rails.forEach((r,i) => { dummy.position.set(r.x, r.y, r.z); dummy.rotation.set(0,0,0); dummy.scale.set(r.along === 'z' ? r.w : r.along === 'x' ? r.len : r.w, r.along === 'p' ? r.len : r.h, r.along === 'z' ? r.len : r.along === 'x' ? r.w : r.w); dummy.updateMatrix(); rl.setMatrixAt(i, dummy.matrix); col.setRGB(0.8, 0.78, 0.74); rl.setColorAt(i, col); }); scene.add(rl); }
+
   // walls (only those touching open space)
   const wc = [];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
@@ -403,7 +456,7 @@ function build(){
     if (touch) wc.push([x,y]);
   }
   wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), std(TEX.wall, 1.2, 0.8, 0.2), wc.length); wallMesh.frustumCulled = false; wallMesh.castShadow = wallMesh.receiveShadow = true;
-  wc.forEach(([x,y],i) => { const wh = wallH(x,y); dummy.position.set(x+.5, wh/2, y+.5); dummy.rotation.set(0,0,0); dummy.scale.set(1,wh,1); dummy.updateMatrix(); wallMesh.setMatrixAt(i, dummy.matrix); const v = 0.8 + Math.random()*0.3; col.setRGB(v, v, v*0.97); wallMesh.setColorAt(i, col); });
+  wc.forEach(([x,y],i) => { const wh = wallH(x,y), wb = wallB(x,y); dummy.position.set(x+.5, (wh+wb)/2, y+.5); dummy.rotation.set(0,0,0); dummy.scale.set(1,wh-wb,1); dummy.updateMatrix(); wallMesh.setMatrixAt(i, dummy.matrix); const v = 0.8 + Math.random()*0.3; col.setRGB(v, v, v*0.97); wallMesh.setColorAt(i, col); });
   scene.add(wallMesh);
   const fills = [];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if (grid[y][x] === '#') continue; for (const [dx,dy] of [[1,0],[0,1]]){ const nx = x+dx, ny = y+dy; if (nx >= MW || ny >= MH || grid[ny][nx] === '#') continue; const a = HT[y*MW+x], b = HT[ny*MW+nx]; if (Math.abs(a-b) < 0.05) continue; fills.push({x:(x+nx)/2+.5, z:(y+ny)/2+.5, lo:Math.min(a,b), hi:Math.max(a,b), alongX:!!dx}); } }
@@ -412,12 +465,12 @@ function build(){
   const trim = [], sides = [[1,0],[-1,0],[0,1],[0,-1]];
   wc.forEach(([x,y]) => { for (const [dx,dy] of sides){
     if (!'.san'.includes(tileAt(x+dx,y+dy))) continue;
-    const nx = x+.5+dx*.5, nz = y+.5+dy*.5, rot = Math.atan2(dx,dy), hh = hAt(x+dx,y+dy);
+    const nx = x+.5+dx*.5, nz = y+.5+dy*.5, rot = Math.atan2(dx,dy), hh = hAt(x+dx,y+dy), fl = HF[(y+dy)*MW + x+dx];
     const add = (w,h,d,py,off,sx) => trim.push({x:nx+dx*off+dy*(sx||0), z:nz+dy*off-dx*(sx||0), y:py, w,h,d,rot});
-    add(1,0.16,0.07,0.08,0.035); add(1,0.05,0.06,0.52,0.03); add(1,0.13,0.08,hh-0.065,0.04);
-    if (((x+y)&1) === 0) add(0.12,hh,0.1,hh/2,0.05,0.4);
-    if (((x*7+y*3)&3) === 0) add(0.5,0.3,0.05,0.95,0.025,-0.1);
-    if (Math.random() < 0.45) add(0.15+Math.random()*0.2, 0.12+Math.random()*0.15, 0.05+Math.random()*0.06, 0.3+Math.random()*1.0, 0.03, (Math.random()-.5)*0.6);
+    add(1,0.16,0.07,0.08+fl,0.035); add(1,0.05,0.06,0.52+fl,0.03); add(1,0.13,0.08,hh-0.065,0.04);
+    if (((x+y)&1) === 0) add(0.12,hh-fl,0.1,(hh+fl)/2,0.05,0.4);
+    if (((x*7+y*3)&3) === 0) add(0.5,0.3,0.05,0.95+fl,0.025,-0.1);
+    if (Math.random() < 0.45) add(0.15+Math.random()*0.2, 0.12+Math.random()*0.15, 0.05+Math.random()*0.06, 0.3+fl+Math.random()*1.0, 0.03, (Math.random()-.5)*0.6);
   }});
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if ('.sanc'.includes(grid[y][x]) && (x&1) === 0) trim.push({x:x+.5, z:y+.5, y:hAt(x,y)-0.1, w:0.1, h:0.2, d:1, rot:0}); }
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ const h = hAt(x,y); if (h >= 2.8 && '.sanc'.includes(grid[y][x]) && (x % 4) === 0) trim.push({x:x+.5, z:y+.5, y:h-0.2, w:0.34, h:0.4, d:1, rot:0}); if (h >= 2.8 && '.sanc'.includes(grid[y][x]) && (y % 6) === 0) trim.push({x:x+.5, z:y+.5, y:h-0.55, w:1, h:0.12, d:0.2, rot:0}); }
@@ -428,28 +481,28 @@ function build(){
   const vents = [], pipes = [], strips = [];
   wc.forEach(([x,y]) => { for (const [dx,dy] of sides){
     if (!'.san'.includes(tileAt(x+dx,y+dy))) continue;
-    const hh = hAt(x+dx,y+dy), nx = x+.5+dx*.5, nz = y+.5+dy*.5, rot = Math.atan2(dx,dy), side = dx ? 1 : 2, ca = dx ? x : y, cg = Math.floor((dx ? y : x)/6), sg = dx + dy*3 + 7;
-    strips.push({x:nx+dx*0.2, z:nz+dy*0.2, rot});
-    if (hash(ca, sg*10 + side, cg) < 0.3 && hash(x, y, 5) < 0.85) vents.push({x:nx+dx*0.03, z:nz+dy*0.03, rot});
+    const hh = hAt(x+dx,y+dy), fl = HF[(y+dy)*MW + x+dx], nx = x+.5+dx*.5, nz = y+.5+dy*.5, rot = Math.atan2(dx,dy), side = dx ? 1 : 2, ca = dx ? x : y, cg = Math.floor((dx ? y : x)/6), sg = dx + dy*3 + 7;
+    strips.push({x:nx+dx*0.2, z:nz+dy*0.2, rot, fl});
+    if (hash(ca, sg*10 + side, cg) < 0.3 && hash(x, y, 5) < 0.85) vents.push({x:nx+dx*0.03, z:nz+dy*0.03, rot, fl});
     else if (hash(ca, sg*10 + side, cg + 50) < 0.5){
       const rx = dx ? Math.PI/2 : 0, rz = dx ? 0 : Math.PI/2;
-      for (const [py, r, off] of [[0.2, 0.06, 0.1], [0.36, 0.055, 0.11], [hh-0.28, 0.05, 0.1]]) pipes.push({x:nx+dx*off, z:nz+dy*off, y:py, r, rx, rz});
+      for (const [py, r, off] of [[0.2+fl, 0.06, 0.1], [0.36+fl, 0.055, 0.11], [hh-0.28, 0.05, 0.1]]) pipes.push({x:nx+dx*off, z:nz+dy*off, y:py, r, rx, rz});
     }
   }});
   const ventMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.86, 0.95, 0.04), new THREE.MeshBasicMaterial({map:TEX.vent}), Math.max(1, vents.length)); ventMesh.frustumCulled = false;
-  vents.forEach((t,i) => { dummy.position.set(t.x, 0.95, t.z); dummy.rotation.set(0, t.rot, 0); dummy.scale.set(1,1,1); dummy.updateMatrix(); ventMesh.setMatrixAt(i, dummy.matrix); const v = 0.55 + Math.random()*0.5; col.setRGB(v, v*0.85, v*0.85); ventMesh.setColorAt(i, col); });
+  vents.forEach((t,i) => { dummy.position.set(t.x, 0.95 + t.fl, t.z); dummy.rotation.set(0, t.rot, 0); dummy.scale.set(1,1,1); dummy.updateMatrix(); ventMesh.setMatrixAt(i, dummy.matrix); const v = 0.55 + Math.random()*0.5; col.setRGB(v, v*0.85, v*0.85); ventMesh.setColorAt(i, col); });
   scene.add(ventMesh);
   const pipeMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,10), new THREE.MeshStandardMaterial({map:TEX.pipe, roughness:0.45, metalness:0.6}), Math.max(1, pipes.length)); pipeMesh.frustumCulled = false;
   pipes.forEach((t,i) => { dummy.position.set(t.x, t.y, t.z); dummy.rotation.set(t.rx, 0, t.rz); dummy.scale.set(t.r, 1.02, t.r); dummy.updateMatrix(); pipeMesh.setMatrixAt(i, dummy.matrix); const v = 0.75 + Math.random()*0.4; col.setRGB(v, v, v*1.05); pipeMesh.setColorAt(i, col); });
   scene.add(pipeMesh);
   const stripMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.012, 0.035), new THREE.MeshBasicMaterial({color:0xd8802a}), Math.max(1, strips.length)); stripMesh.frustumCulled = false;
-  strips.forEach((t,i) => { dummy.position.set(t.x, 0.008, t.z); dummy.rotation.set(0, t.rot, 0); dummy.scale.set(1,1,1); dummy.updateMatrix(); stripMesh.setMatrixAt(i, dummy.matrix); const v = 0.45 + Math.random()*0.35; col.setRGB(v, v, v); stripMesh.setColorAt(i, col); });
+  strips.forEach((t,i) => { dummy.position.set(t.x, 0.008 + t.fl, t.z); dummy.rotation.set(0, t.rot, 0); dummy.scale.set(1,1,1); dummy.updateMatrix(); stripMesh.setMatrixAt(i, dummy.matrix); const v = 0.45 + Math.random()*0.35; col.setRGB(v, v, v); stripMesh.setColorAt(i, col); });
   scene.add(stripMesh);
   // crates (stacked, varied)
   const cr = [];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (grid[y][x] === 'c'){
-    const h1 = 0.55 + Math.random()*0.7; cr.push({x,y,w:0.78+Math.random()*0.18,d:0.78+Math.random()*0.18,h:h1,b:0,r:(Math.random()-.5)*0.3});
-    if (h1 < 1.05 && Math.random() < 0.5) cr.push({x,y,w:0.6,d:0.6,h:0.35+Math.random()*0.3,b:h1,r:(Math.random()-.5)*0.6});
+    const h1 = 0.55 + Math.random()*0.7; cr.push({x,y,w:0.78+Math.random()*0.18,d:0.78+Math.random()*0.18,h:h1,b:HF[y*MW+x],r:(Math.random()-.5)*0.3});
+    if (h1 < 1.05 && Math.random() < 0.5) cr.push({x,y,w:0.6,d:0.6,h:0.35+Math.random()*0.3,b:HF[y*MW+x]+h1,r:(Math.random()-.5)*0.6});
   }
   crateMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), std(TEX.crate, 1.1, 0.85, 0.05), Math.max(1, cr.length)); crateMesh.frustumCulled = false; crateMesh.castShadow = crateMesh.receiveShadow = true;
   const tints = [[1,1,1],[0.8,0.9,1.05],[1.1,0.95,0.8],[0.7,0.78,0.7]];
@@ -458,18 +511,18 @@ function build(){
   // racks
   const rk = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (grid[y][x] === 'R') rk.push([x,y]);
   const rackMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 1.5, 0.9), lam({map:TEX.rack}), Math.max(1, rk.length)); rackMesh.frustumCulled = false; rackMesh.castShadow = rackMesh.receiveShadow = true;
-  rk.forEach(([x,y],i) => { dummy.position.set(x+.5, 0.75, y+.5); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); rackMesh.setMatrixAt(i, dummy.matrix); }); scene.add(rackMesh);
+  rk.forEach(([x,y],i) => { dummy.position.set(x+.5, 0.75 + HF[y*MW+x], y+.5); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); rackMesh.setMatrixAt(i, dummy.matrix); }); scene.add(rackMesh);
   // lockers (slotted face turned toward open space), terminals, pods, doors, pickups
   const lockMats = [lam({map:TEX.lockerSide}), lam({map:TEX.lockerSide}), lam({map:TEX.lockerSide}), lam({map:TEX.lockerSide}), lam({map:TEX.locker}), lam({map:TEX.lockerSide})];
   const nb = (x,y) => { for (const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]) if ('.san'.includes(tileAt(x+dx,y+dy))) return [dx,dy]; return [0,1]; };
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
     const t = grid[y][x];
-    if (t === 'L'){ const m = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.45, 0.8), lockMats); const [dx,dy] = nb(x,y); m.position.set(x+.5, 0.725, y+.5); m.rotation.y = Math.atan2(dx, dy); m.castShadow = m.receiveShadow = true; scene.add(m); INT.push({type:'L', x, y, face:[dx,dy]}); }
+    if (t === 'L'){ const m = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.45, 0.8), lockMats); const [dx,dy] = nb(x,y); m.position.set(x+.5, 0.725 + HF[y*MW+x], y+.5); m.rotation.y = Math.atan2(dx, dy); m.castShadow = m.receiveShadow = true; scene.add(m); INT.push({type:'L', x, y, face:[dx,dy]}); }
     else if (t === 'T'){ addTerminal(x, y, nb(x,y)); }
     else if (t === 'P'){ const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.8), lam({color:0x2b2b2d})); b.position.y = 0.25; const gl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.7), new THREE.MeshBasicMaterial({map:TEX.pod, transparent:true, opacity:0.75})); gl.position.y = 0.95; g.add(b, gl); g.position.set(x+.5, 0, y+.5); scene.add(g); }
     else if ('1234'.includes(t)) addDoor(x, y, t);
     else if (t === 'X') addAirlock(x, y);
-    else if (t === 'n'){ const m = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.26), new THREE.MeshBasicMaterial({color:0xff9a3c})); m.position.set(x+.5, 0.18, y+.5); scene.add(m); PICKUPS.push({x,y,m}); }
+    else if (t === 'n'){ const m = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.26), new THREE.MeshBasicMaterial({color:0xff9a3c})); m.position.set(x+.5, HF[y*MW+x] + 0.18, y+.5); scene.add(m); PICKUPS.push({x,y,m}); }
   }
   // ceiling lamps + pipes
   const lampGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.2, 10), lampMat = new THREE.MeshBasicMaterial({color:0xffffff});
@@ -607,7 +660,7 @@ function animAlien(dt){
   const want = A.state === 'hunt' ? -clamp(rel, -1.1, 1.1) : Math.sin(T*0.9)*0.18*(A.moving ? 0.2 : 1); alienParts.head.rotation.y += (want - alienParts.head.rotation.y)*Math.min(1, dt*(hunting ? 14 : 3));
   const open = stunned ? 1.5 : lunging ? 1.25 : hunting ? 0.85 : A.state === 'search' ? 0.3 : 0.05;
   alienParts.petals.forEach(p => { p.rotation.x += (-open - p.rotation.x)*Math.min(1, dt*10); }); alienParts.core.scale.setScalar(0.5 + open*1.3 + Math.sin(T*8)*0.05);
-  AL.position.set(A.x + (stunned ? (Math.random()-.5)*0.05 : 0), 0, A.y); AL.rotation.y = Math.atan2(-Math.cos(A.a), -Math.sin(A.a)); alienLight.position.set(A.x, 0.9, A.y); alienLight.intensity = 0.55 + open*0.9 + (A.hitFlash > 0 ? 2.5 : 0);
+  A.fz += (fz(A.x, A.y) - A.fz)*Math.min(1, dt*10); AL.position.set(A.x + (stunned ? (Math.random()-.5)*0.05 : 0), A.fz, A.y); AL.rotation.y = Math.atan2(-Math.cos(A.a), -Math.sin(A.a)); alienLight.position.set(A.x, A.fz + 0.9, A.y); alienLight.intensity = 0.55 + open*0.9 + (A.hitFlash > 0 ? 2.5 : 0);
 }
 
 /* ---------- audio (Web Audio synth) ---------- */
@@ -820,12 +873,13 @@ function update(dt){
       P.sprint = (K.ShiftLeft || K.ShiftRight) && !P.crouch && !P.tired && P.stam > 0;
       const sp = P.sprint ? 3.6 : (P.crouch ? 1.15 : 2.2), dx = Math.cos(P.a), dy = Math.sin(P.a), l = Math.hypot(fwd, str) || 1;
       const mx = (dx*fwd - dy*str)/l*sp*dt, my = (dy*fwd + dx*str)/l*sp*dt;
-      if (free(P.x+mx, P.y, 0.22)) P.x += mx; if (free(P.x, P.y+my, 0.22)) P.y += my;
+      const f0 = fz(P.x, P.y); if (free(P.x+mx, P.y, 0.22) && Math.abs(fz(P.x+mx, P.y) - f0) < 0.34) P.x += mx; if (free(P.x, P.y+my, 0.22) && Math.abs(fz(P.x, P.y+my) - f0) < 0.34) P.y += my;
       P.moving = true; P.bob += dt*(P.sprint ? 11 : P.crouch ? 5 : 7.5);
     }
     if (P.sprint){ P.stam -= 26*dt; if (P.stam <= 0){ P.stam = 0; P.tired = true; } } else { P.stam = Math.min(100, P.stam + (P.moving ? 10 : 18)*dt); if (P.tired && P.stam > 30) P.tired = false; }
   }
   P.ch += ((P.crouch ? 0.55 : 0.88) - P.ch)*Math.min(1, dt*9);
+  P.fz += (fz(P.hidden ? P.hideCell[0] + .5 : P.x, P.hidden ? P.hideCell[1] + .5 : P.y) - P.fz)*Math.min(1, dt*12);
   if (P.flash && P.bat > 0) P.bat = Math.max(0, P.bat - 1.1*dt); else if (!P.flash) P.bat = Math.min(100, P.bat + 6*dt);
   if (P.bat <= 0 && P.flash){ P.flash = false; say('Torch battery dead. It recharges while off.'); }
   P.heatT = (P.heatT || 0) + dt; if (P.heatT > 0.5){ P.heatT = 0; heat[(P.y|0)*MW + (P.x|0)] += P.hidden ? 4 : 1; }
@@ -899,7 +953,7 @@ function throwDecoy(){
   if (dead || paused || P.hidden || P.decoys <= 0) return; P.decoys--; updateObj(); sfx.throw();
   let tx = P.x, ty = P.y; const dx = Math.cos(P.a), dy = Math.sin(P.a);
   for (let s = 0.3; s < 10; s += 0.3){ const nx = P.x + dx*s, ny = P.y + dy*s; if (blocks(tileAt(nx, ny))) break; tx = nx; ty = ny; }
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({color:0xff9a3c})); m.position.set(tx, 0.08, ty); scene.add(m);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({color:0xff9a3c})); m.position.set(tx, fz(tx, ty) + 0.08, ty); scene.add(m);
   decoys.push({x:tx, y:ty, m, t:8, bt:0.2, on:true}); say('Decoy thrown. Listen.', 1.8);
 }
 
@@ -909,11 +963,11 @@ const AMMO = [], nades = [], bursts = [], D = {x:0, y:0, a:0, path:[], rep:0, ph
 function buildAmmo(){
   let n = 0;
   for (let y = 2; y < MH-2 && n < 18; y++) for (let x = 2; x < MW-2 && n < 18; x++){
-    if (grid[y][x] !== '.' || hash(x, y, 9) > 0.03) continue; if (Math.hypot(x-START[0]-.5, y-START[1]-.5) < 4) continue; if (AMMO.some(a => Math.hypot(a.x-x, a.y-y) < 4)) continue;
+    if (grid[y][x] !== '.' || hash(x, y, 9) > 0.03 || STAIRS[y*MW+x]) continue; if (Math.hypot(x-START[0]-.5, y-START[1]-.5) < 4) continue; if (AMMO.some(a => Math.hypot(a.x-x, a.y-y) < 4)) continue;
     const kind = ['pistol','shell','frag','pistol','frag','pistol'][n % 6]; let m;
     if (kind === 'frag') m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshStandardMaterial({color:0x5f7d32, emissive:0x1d3010, roughness:0.5, metalness:0.4}));
     else m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.13), new THREE.MeshStandardMaterial({color:kind === 'shell' ? 0xb8392a : 0xc9a23c, emissive:kind === 'shell' ? 0x3a0f0a : 0x3a2c0a, roughness:0.5, metalness:0.3}));
-    m.position.set(x+.5, 0.14, y+.5); scene.add(m); AMMO.push({x, y, kind, m}); n++;
+    m.position.set(x+.5, HF[y*MW+x] + 0.14, y+.5); scene.add(m); AMMO.push({x, y, kind, m}); n++;
   }
 }
 function buildGuns(){
@@ -974,8 +1028,8 @@ function throwFrag(){
 }
 function explode(x, y){
   sfx.boom(); const d = Math.hypot(A.x - x, A.y - y), dp = Math.hypot(P.x - x, P.y - y);
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), new THREE.MeshBasicMaterial({color:0xffa030, transparent:true, opacity:0.9})); m.position.set(x, 0.5, y); scene.add(m);
-  const l = new THREE.PointLight(0xff9a40, 8, 9, 1.6); l.position.set(x, 0.8, y); scene.add(l); bursts.push({m, l, t:0.55});
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), new THREE.MeshBasicMaterial({color:0xffa030, transparent:true, opacity:0.9})); m.position.set(x, fz(x, y) + 0.5, y); scene.add(m);
+  const l = new THREE.PointLight(0xff9a40, 8, 9, 1.6); l.position.set(x, fz(x, y) + 0.8, y); scene.add(l); bursts.push({m, l, t:0.55});
   if (dp < 8) shake = Math.max(shake, 1.0*(1 - dp/8) + 0.2);
   if (dp < 1.7 && !P.hidden && !dead){ caught('blast'); return; }
   if (d < 3.4 && (d < 1.6 || los(x, y, A.x, A.y))) hitAlien(140, 3.5);
@@ -983,7 +1037,7 @@ function explode(x, y){
 }
 function updateNades(dt){
   for (let i = nades.length - 1; i >= 0; i--){ const n = nades[i];
-    if (n.fl > 0){ n.fl -= dt; const u = 1 - Math.max(0, n.fl)/0.45; n.m.position.set(n.sx + (n.x - n.sx)*u, 0.9*(1 - u) + 0.08 + Math.sin(u*Math.PI)*0.5, n.sy + (n.y - n.sy)*u); }
+    if (n.fl > 0){ n.fl -= dt; const u = 1 - Math.max(0, n.fl)/0.45; n.m.position.set(n.sx + (n.x - n.sx)*u, (P.fz + 0.9)*(1 - u) + (fz(n.x, n.y) + 0.08)*u + Math.sin(u*Math.PI)*0.5, n.sy + (n.y - n.sy)*u); }
     else { n.t -= dt; n.bt -= dt; if (n.bt <= 0){ n.bt = 0.25; tone(1800, 0.04, 0.05, 'square', clamp(Math.sin(Math.atan2(n.y - P.y, n.x - P.x) - P.a), -1, 1)); n.m.material.color.setHex(n.on ? 0xff3a2a : 0x5cff7a); n.on = !n.on; }
       if (n.t <= 0){ explode(n.x, n.y); scene.remove(n.m); nades.splice(i, 1); } } }
 }
@@ -993,9 +1047,9 @@ function dronePlace(){
 }
 function updateDrone(dt){
   if (!DR) return; const on = loop > 4 && mode === 'play'; DR.visible = on; if (!on) return;
-  D.ph += dt*(D.moving ? 10 : 1.5); D.say -= dt; D.fireCd -= dt; D.tracerT -= dt; if (tracer && D.tracerT <= 0) tracer.visible = false;
+  D.fz = (D.fz || 0) + (fz(D.x, D.y) - (D.fz || 0))*Math.min(1, dt*8); D.ph += dt*(D.moving ? 10 : 1.5); D.say -= dt; D.fireCd -= dt; D.tracerT -= dt; if (tracer && D.tracerT <= 0) tracer.visible = false;
   D.tip.material.color.setHex(Math.sin(T*6) > 0 ? 0x3cff9a : 0x145a38);
-  if (D.off > 0){ D.off -= dt; DR.rotation.z = 1.35; DR.position.set(D.x, 0.02, D.y); if (D.off <= 0){ DR.rotation.z = 0; say('BIT-3: back online.', 2); } return; }
+  if (D.off > 0){ D.off -= dt; DR.rotation.z = 1.35; DR.position.set(D.x, D.fz + 0.02, D.y); if (D.off <= 0){ DR.rotation.z = 0; say('BIT-3: back online.', 2); } return; }
   const dp = Math.hypot(P.x - D.x, P.y - D.y); if (dp > 16){ dronePlace(); }
   D.moving = false;
   if (dp > 2.0 && !P.hidden){ D.rep -= dt; if (D.rep <= 0){ D.path = bfs(D.x, D.y, P.x, P.y); D.rep = 0.4; } }
@@ -1004,10 +1058,10 @@ function updateDrone(dt){
   const da2 = Math.hypot(A.x - D.x, A.y - D.y), seeA = da2 < 11 && los(D.x, D.y, A.x, A.y);
   if (seeA && (A.state === 'hunt' || (A.state === 'investigate' && da2 < 7))){
     const want = Math.atan2(A.y - D.y, A.x - D.x), dd = Math.atan2(Math.sin(want - D.a), Math.cos(want - D.a)); D.a += dd*Math.min(1, dt*10);
-    if (D.fireCd <= 0 && A.state !== 'flee'){ D.fireCd = 1.5; D.tracerT = 0.09; sfx.dshot(); hitAlien(12, 0.8, 'drone'); const mx = (D.x + A.x)/2, my = (D.y + A.y)/2, len = Math.hypot(A.x - D.x, A.y - D.y); tracer.position.set(mx, 0.45, my); tracer.scale.set(1, 1, len); tracer.rotation.set(0, Math.atan2(A.x - D.x, A.y - D.y), 0); tracer.visible = true; }
+    if (D.fireCd <= 0 && A.state !== 'flee'){ D.fireCd = 1.5; D.tracerT = 0.09; sfx.dshot(); hitAlien(12, 0.8, 'drone'); const mx = (D.x + A.x)/2, my = (D.y + A.y)/2, len = Math.hypot(A.x - D.x, A.y - D.y); tracer.position.set(mx, D.fz + 0.45, my); tracer.scale.set(1, 1, len); tracer.rotation.set(0, Math.atan2(A.x - D.x, A.y - D.y), 0); tracer.visible = true; }
   } else if (D.say <= 0 && da2 < 7 && A.state === 'patrol'){ D.say = 16; say('BIT-3: Movement nearby. Keep low.', 2.4); }
   if (da2 < 0.9 && A.stun <= 0 && A.state !== 'flee'){ D.off = 9; sfx.deny(); say('BIT-3 knocked offline. It will reboot.', 2.6); }
-  DR.position.set(D.x, Math.sin(D.ph*0.5)*0.01, D.y); DR.rotation.set(0, Math.atan2(-Math.cos(D.a), -Math.sin(D.a)), 0);
+  DR.position.set(D.x, D.fz + Math.sin(D.ph*0.5)*0.01, D.y); DR.rotation.set(0, Math.atan2(-Math.cos(D.a), -Math.sin(D.a)), 0);
   const sw = Math.sin(D.ph), amp = D.moving ? 0.7 : 0.04; D.legs.forEach((l, i) => { const s = i ? -sw : sw; l.hip.rotation.x = s*amp - 0.2; l.kn.rotation.x = 0.5 + Math.max(0, -s)*amp; });
 }
 
@@ -1015,8 +1069,8 @@ function updateDrone(dt){
 const DUSTN = 260;
 function renderFrame(now){
   // camera
-  let eye = P.ch + (P.moving && !P.hidden ? Math.sin(P.bob)*(P.sprint ? 0.03 : 0.02) : 0), cx = P.x, cz = P.y;
-  if (P.hidden){ cx = P.hideCell[0] + 0.5; cz = P.hideCell[1] + 0.5; eye = 0.85; }
+  let eye = P.fz + P.ch + (P.moving && !P.hidden ? Math.sin(P.bob)*(P.sprint ? 0.03 : 0.02) : 0), cx = P.x, cz = P.y;
+  if (P.hidden){ cx = P.hideCell[0] + 0.5; cz = P.hideCell[1] + 0.5; eye = P.fz + 0.85; }
   const sh = shake > 0 ? (Math.random() - .5)*shake*0.05 : 0;
   cam.position.set(cx + sh, eye + sh, cz); const rz = (P.moving && !P.hidden ? Math.sin(P.bob*0.5)*(P.sprint ? 0.02 : 0.01) : 0) + sh*0.5; cam.rotation.set(P.pitch, Math.atan2(-Math.cos(P.a), -Math.sin(P.a)), rz);
   const tf = 74 + (P.sprint ? 6 : 0) + (A.state === 'hunt' ? 4 : 0); if (Math.abs(cam.fov - tf) > 0.05){ cam.fov += (tf - cam.fov)*0.1; cam.updateProjectionMatrix(); }
@@ -1031,7 +1085,7 @@ function renderFrame(now){
   lampLights.forEach((l,i) => { l.color.setRGB(1, 0.69 - red*0.5, 0.44 - red*0.4); l.intensity = (0.8*flick + red*0.8)*(i === 0 ? (lampSpot.visible ? 0.35 : 1) : 0.8); });
   lampSpot.intensity = (1.5*flick + red*1.2); lampSpot.color.setRGB(1, 0.69 - red*0.5, 0.44 - red*0.4);
   // dust
-  if (DUST.pts){ const arr = DUST.pts.geometry.attributes.position.array; DUST.base.forEach((b,i) => { const x = ((b[0] + now*b[3]) % 8 + 8) % 8, y = ((b[1] + now*b[4]) % CH + CH) % CH, z = ((b[2]) % 8 + 8) % 8; arr[i*3] = cx - 4 + x; arr[i*3+1] = y; arr[i*3+2] = cz - 4 + z; }); DUST.pts.geometry.attributes.position.needsUpdate = true; }
+  if (DUST.pts){ const arr = DUST.pts.geometry.attributes.position.array; DUST.base.forEach((b,i) => { const x = ((b[0] + now*b[3]) % 8 + 8) % 8, y = ((b[1] + now*b[4]) % CH + CH) % CH, z = ((b[2]) % 8 + 8) % 8; arr[i*3] = cx - 4 + x; arr[i*3+1] = y + P.fz; arr[i*3+2] = cz - 4 + z; }); DUST.pts.geometry.attributes.position.needsUpdate = true; }
   // alien + animated terminals
   animAlien(0.016); animDoors(0.016);
   for (const s of SCREENS){ if (Math.hypot(s.x - cx, s.y - cz) < 9 && now - s.t > 0.2){ s.t = now; drawScreen(s, now); } }
@@ -1055,6 +1109,50 @@ function drawTracker(dt){
 const gcv = $('grain'), gx = gcv.getContext('2d'), gimg = gx.createImageData(160,90); let gT = 0;
 function drawGrain(dt){ gT -= dt; if (gT > 0) return; gT = 0.07; const d = gimg.data; for (let i = 0; i < d.length; i += 4){ const v = Math.random()*255; d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255; } gx.putImageData(gimg,0,0); }
 
+
+/* ---------- station map (M) + minimap (N): fog of war, elevation, objective ---------- */
+const EXP = new Uint8Array(MW*MH); let mapOn = false, miniOn = true, expT = 0, mapT = 0;
+const mapC = $('mapC'), mapX = mapC.getContext('2d'), miniC = $('miniMap'), miniX = miniC.getContext('2d');
+function exploreTick(dt){
+  expT -= dt; if (expT > 0) return; expT = 0.2;
+  const cx = P.hidden ? P.hideCell[0] + .5 : P.x, cy = P.hidden ? P.hideCell[1] + .5 : P.y; EXP[(cy|0)*MW + (cx|0)] = 1;
+  for (let r = 0; r < 72; r++){ const a = r/72*Math.PI*2; let x = cx, y = cy;
+    for (let st = 0; st < 36; st++){ x += Math.cos(a)*0.25; y += Math.sin(a)*0.25; const ix = x|0, iy = y|0; if (ix < 0 || iy < 0 || ix >= MW || iy >= MH) break; EXP[iy*MW + ix] = 1; const t = grid[iy][ix]; if (t !== 'c' && blocks(t)) break; } }
+}
+function drawMapCells(c, cell, ox, oy, x0, y0, x1, y1){
+  for (let y = Math.max(0, y0); y <= Math.min(MH-1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(MW-1, x1); x++){
+    const k = y*MW + x; if (!EXP[k]) continue; const t = grid[y][x], px = ox + x*cell, py = oy + y*cell;
+    if (t === '#'){ c.fillStyle = '#5b5a4c'; c.fillRect(px, py, cell, cell); continue; }
+    const h = HF[k], st = STAIRS[k];
+    c.fillStyle = h > 0.3 ? 'hsl(150,20%,' + (26 + Math.min(22, h*11)) + '%)' : h < -0.3 ? '#131c18' : '#25332d'; c.fillRect(px, py, cell, cell);
+    if (st){ c.strokeStyle = '#d8c88a'; c.lineWidth = 1; c.beginPath(); for (let j = 1; j < 4; j++){ const f = j/4; if (st.dx){ const sx = px + (st.dx > 0 ? f : 1 - f)*cell; c.moveTo(sx, py + 1); c.lineTo(sx, py + cell - 1); } else { const sy = py + (st.dy > 0 ? f : 1 - f)*cell; c.moveTo(px + 1, sy); c.lineTo(px + cell - 1, sy); } } c.stroke(); }
+    if (t === 'L'){ c.strokeStyle = '#8a8479'; c.strokeRect(px + cell*.22, py + cell*.22, cell*.56, cell*.56); }
+    else if (t === 'c' || t === 'R' || t === 'P'){ c.fillStyle = '#3d4a43'; c.fillRect(px + cell*.18, py + cell*.18, cell*.64, cell*.64); }
+  }
+}
+function drawMapOverlay(c, cell, ox, oy, full, now){
+  const pulse = 0.6 + 0.4*Math.sin(now*4), at = (x, y) => [ox + (x + .5)*cell, oy + (y + .5)*cell];
+  const diamond = (x, y, col, r) => { const [px, py] = at(x, y); c.fillStyle = col; c.beginPath(); c.moveTo(px, py - r); c.lineTo(px + r, py); c.lineTo(px, py + r); c.lineTo(px - r, py); c.fill(); };
+  for (const k in DOORS){ if (k === 'airlock') continue; const d = DOORS[k]; if (!EXP[d.y*MW + d.x]) continue; const [px, py] = at(d.x, d.y); c.fillStyle = d.open ? '#3cff7a' : '#d8412a'; c.fillRect(px - cell*.4, py - cell*.4, cell*.8, cell*.8); }
+  const al = DOORS.airlock; if (al && EXP[al.y*MW + al.x]) diamond(al.x, al.y, fragCount() === 5 ? '#3cff7a' : '#d8412a', cell*.62);
+  TL.forEach(([x, y], i) => { if (EXP[y*MW + x]) diamond(x, y, FRAG[i].done ? '#3cff7a' : '#ff9a3c', cell*.6); });
+  const n = FRAG.findIndex(f => !f.done), tgt = n < 0 ? (al ? [al.x, al.y] : null) : TL[n];
+  if (tgt){ const [px, py] = at(tgt[0], tgt[1]); c.strokeStyle = 'rgba(255,154,60,' + pulse + ')'; c.lineWidth = 2; c.beginPath(); c.arc(px, py, cell*(1.1 + 0.5*pulse), 0, 7); c.stroke(); }
+  if (full){ c.font = Math.max(9, cell*0.8) + 'px ui-monospace,Menlo,Consolas,monospace'; c.textAlign = 'center'; c.fillStyle = 'rgba(233,228,216,.55)';
+    ZONES.forEach((z, i) => { if (!zoneSeen[i]) return; const [px, py] = at((z.r[0] + z.r[2])/2, (z.r[1] + z.r[3])/2); c.fillText(z.n, px, py); }); }
+  if (A.lastSeen && (A.state === 'hunt' || A.state === 'search' || A.state === 'investigate')){ const [px, py] = at(A.lastSeen[0] - .5, A.lastSeen[1] - .5); c.fillStyle = 'rgba(216,65,42,' + pulse + ')'; c.font = 'bold ' + Math.max(10, cell*1.1) + 'px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.fillText('?', px, py + cell*.4); }
+  const px = ox + P.x*cell, py = oy + P.y*cell, r = Math.max(4, cell*0.55); c.save(); c.translate(px, py); c.rotate(P.a);
+  c.fillStyle = 'rgba(233,228,216,.14)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, cell*5, -0.6, 0.6); c.fill();
+  c.fillStyle = '#e9e4d8'; c.beginPath(); c.moveTo(r*1.2, 0); c.lineTo(-r*0.8, r*0.8); c.lineTo(-r*0.4, 0); c.lineTo(-r*0.8, -r*0.8); c.fill(); c.restore();
+  if (full){ c.fillStyle = 'rgba(255,154,60,.8)'; c.font = '13px ui-monospace,Menlo,monospace'; c.textAlign = 'left'; c.fillText('FLOOR ' + (P.fz >= 0 ? '+' : '') + P.fz.toFixed(1) + ' m  ·  ' + (ZONES[zoneIdx] ? ZONES[zoneIdx].n : ''), 10, 20); }
+}
+function drawMaps(dt){
+  mapT -= dt; if (mapT > 0) return; mapT = 0.08; const now = performance.now()/1000;
+  if (mapOn){ const cell = Math.floor(Math.min(mapC.width/MW, mapC.height/MH)), ox = ((mapC.width - cell*MW)/2) | 0, oy = ((mapC.height - cell*MH)/2) | 0; mapX.clearRect(0, 0, mapC.width, mapC.height); drawMapCells(mapX, cell, ox, oy, 0, 0, MW-1, MH-1); drawMapOverlay(mapX, cell, ox, oy, true, now); }
+  if (miniOn){ const cell = 6, w = miniC.width, h = miniC.height, ox = w/2 - P.x*cell, oy = h/2 - P.y*cell; miniX.clearRect(0, 0, w, h); drawMapCells(miniX, cell, ox, oy, (P.x - w/2/cell - 1) | 0, (P.y - h/2/cell - 1) | 0, (P.x + w/2/cell + 1) | 0, (P.y + h/2/cell + 1) | 0); drawMapOverlay(miniX, cell, ox, oy, false, now); }
+}
+function syncMap(){ const show = mode === 'play' && !paused && !dead; $('mapOv').classList.toggle('on', show && mapOn); miniC.style.display = (show && miniOn) ? 'block' : 'none'; }
+
 /* ---------- main loop + adaptive quality ---------- */
 function shadowSize(l, n){ if (l.shadow.mapSize.x !== n){ l.shadow.mapSize.set(n, n); if (l.shadow.map){ l.shadow.map.dispose(); l.shadow.map = null; } } }
 function setQuality(q){
@@ -1069,9 +1167,9 @@ function setQuality(q){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  const dt = Math.min(0.05, (now - last)/1000); last = now; syncMap();
   if (mode === 'play' && !paused && renderer){
-    update(dt); renderFrame(now/1000); drawTracker(dt); drawGrain(dt);
+    update(dt); exploreTick(dt); renderFrame(now/1000); drawTracker(dt); drawGrain(dt); drawMaps(dt);
     ftAcc += dt; ftN++; if (ftN >= 60){ const ms = ftAcc/ftN*1000; ftAcc = 0; ftN = 0; if (ms > 27 && quality < 2) setQuality(quality + 1); }
   } else if ((mode === 'title' || mode === 'end') && renderer){ P.a += dt*0.1; T += dt; renderFrame(now/1000); drawGrain(dt); }
   else drawGrain(dt);
@@ -1086,7 +1184,9 @@ addEventListener('keydown', e => {
   if (mode === 'title' && e.code === 'Enter' && $('title').classList.contains('on')){ showStory(); return; }
   if ($('story').classList.contains('on') && (e.code === 'Enter' || e.code === 'Space')){ storyNext(); return; }
   if (e.code === 'KeyB' && renderer){ setQuality((quality + 1) % 3); ftAcc = 0; ftN = 0; say('Graphics: ' + ['High','Medium','Low'][quality], 1.6); return; }
-  if (e.code === 'KeyM'){ AU.muted = !AU.muted; if (AU.master) AU.master.gain.value = AU.muted ? 0 : 0.7; say(AU.muted ? 'Sound off' : 'Sound on', 1.2); }
+  if (e.code === 'KeyM' && mode === 'play' && renderer){ mapOn = !mapOn; return; }
+  if (e.code === 'KeyN' && mode === 'play'){ miniOn = !miniOn; return; }
+  if (e.code === 'KeyU'){ AU.muted = !AU.muted; if (AU.master) AU.master.gain.value = AU.muted ? 0 : 0.7; say(AU.muted ? 'Sound off' : 'Sound on', 1.2); }
   if (mode !== 'play') return;
   if (e.code === 'Enter' && $('death').classList.contains('on')){ $('loopBtn').click(); return; }
   if (paused && $('pause').classList.contains('on')){ closeOverlays(); return; }
@@ -1115,7 +1215,7 @@ $('startBtn').onclick = showStory; $('storyNext').onclick = storyNext; $('storyS
 $('skipBtn').onclick = () => { mode = 'end'; if (!renderer && typeof THREE !== 'undefined'){ try { initThree(); build(); } catch(_){} } $('dosTag').textContent = 'RECRUITER MODE · FULL DOSSIER'; buildCards($('dosCards'), true); show('dossier'); };
 $('loopBtn').onclick = () => { loop++; $('flash').style.opacity = 1; show(null); mode = 'play'; paused = false; tone(300, 0.6, 0.05, 'sine', 0, 900); startLoop(false); last = performance.now(); lockPtr(); };
 $('againBtn').onclick = () => { Object.assign(W, {cur:'shotgun', pistol:8, shell:0, frags:1, hasSG:false}); equip('pistol'); FRAG.forEach(f => f.done = false); syncDoors(true); loop = 1; heat.fill(0); zoneSeen = {}; P.decoys = 0; PICKUPS.forEach(p => p.m.visible = true); mode = 'title'; show('title'); };
-window.__dbg = {get DR(){return DR;}, W, D, AMMO, nades, fire, throwFrag, hitAlien, startFlee, equip, updateDrone, P, A, FRAG, grid, K, update, renderFrame, begin, interact, caught, syncDoors, get mode(){return mode;}, get dead(){return dead;}, get loop(){return loop;}, get quality(){return quality;}, get renderer(){return renderer;}, setQuality, POST, bfs, tileAt, TL, ZONES, hAt, MW, MH, HT, SP, START, ASTART, DOORS, LAMPS, heat};
+window.__dbg = {get DR(){return DR;}, W, D, AMMO, nades, fire, throwFrag, hitAlien, startFlee, equip, updateDrone, P, A, FRAG, grid, K, update, renderFrame, begin, interact, caught, syncDoors, get mode(){return mode;}, get dead(){return dead;}, get loop(){return loop;}, get quality(){return quality;}, get renderer(){return renderer;}, fz, HF, STAIRS, EXP, drawMaps, exploreTick, setMap(v){mapOn=v;}, setQuality, POST, bfs, tileAt, TL, ZONES, hAt, MW, MH, HT, SP, START, ASTART, DOORS, LAMPS, heat};
 </script>
 </body>
 </html>
