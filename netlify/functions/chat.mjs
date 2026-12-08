@@ -35,14 +35,14 @@ export default async (req, context) => {
   try {
     if (GEM) {
       // Google Gemini (free tier in AI Studio). Change the model with the ORBIT_MODEL env var.
-      const model = process.env.ORBIT_MODEL || "gemini-2.5-flash";
+      const model = process.env.ORBIT_MODEL || "gemini-3.5-flash-lite";
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
         headers: { "x-goog-api-key": GEM, "content-type": "application/json" },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM }] },
           contents: messages.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-          generationConfig: { maxOutputTokens: 500, temperature: 0.6, thinkingConfig: { thinkingBudget: 0 } },
+          generationConfig: { maxOutputTokens: 800, temperature: 0.6 },
         }),
       });
       if (!r.ok) return Response.json({ error: "upstream " + r.status }, { status: 502 });
