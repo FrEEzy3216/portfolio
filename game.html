@@ -405,7 +405,7 @@ function doorLabel(id){ return ctex(128, 64, (x,w,h) => { x.fillStyle = '#0a0a0b
 /* ---------- level ---------- */
 const std = (t, bs, rough, met) => new THREE.MeshStandardMaterial({map:t, bumpMap:t, bumpScale:bs, roughness:rough, metalness:met});
 let TRIMMAT = null;
-const DOORS = {}, INT = [], PICKUPS = [], LAMPS = [], SCREENS = [];
+const DOORS = {}, INT = [], PICKUPS = [], LAMPS = [], SCREENS = [], STEAM = {items:[], pts:null}; let torchCone = null;
 let wallMesh, crateMesh, floorMesh;
 function build(){
   makeTextures(); TEX.floor.repeat.set(1, 1);
@@ -510,11 +510,11 @@ function build(){
   cr.forEach((c,i) => { dummy.position.set(c.x+.5, c.b + c.h/2, c.y+.5); dummy.rotation.set(0,c.r,0); dummy.scale.set(c.w, c.h, c.d); dummy.updateMatrix(); crateMesh.setMatrixAt(i, dummy.matrix); const t = tints[(Math.random()*4)|0], v = 0.8 + Math.random()*0.3; col.setRGB(t[0]*v, t[1]*v, t[2]*v); crateMesh.setColorAt(i, col); });
   scene.add(crateMesh);
   { const rim = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshStandardMaterial({color:0x2c2a27, roughness:0.45, metalness:0.75}), Math.max(1, cr.length*3)); rim.frustumCulled = false; rim.castShadow = true;
-    const lab = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 0.15, 0.012), new THREE.MeshBasicMaterial({color:0xffffff}), Math.max(1, cr.length)); lab.frustumCulled = false;
+    const lab = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 0.15, 0.012), new THREE.MeshLambertMaterial({color:0xffffff, map:(() => { const c = document.createElement('canvas'); c.width = 96; c.height = 60; const x = c.getContext('2d'); x.fillStyle = '#a9a595'; x.fillRect(0, 0, 96, 60); x.fillStyle = '#2a2824'; for (let i = -4; i < 14; i++){ x.beginPath(); x.moveTo(i*10, 0); x.lineTo(i*10 + 5, 0); x.lineTo(i*10 - 25, 60); x.lineTo(i*10 - 30, 60); x.fill(); } x.fillStyle = '#e9e4d8'; x.fillRect(14, 16, 68, 28); x.fillStyle = '#1b1a18'; x.fillRect(20, 22, 30, 5); x.fillRect(20, 31, 54, 4); x.fillRect(20, 38, 22, 3); const t = new THREE.CanvasTexture(c); return t; })()}), Math.max(1, cr.length)); lab.frustumCulled = false;
     cr.forEach((c, i) => { const sn = Math.sin(c.r), cs = Math.cos(c.r);
       [[0.035, 0.07], [c.h - 0.035, 0.07], [c.h*0.5, 0.045]].forEach(([yy, hh], j) => { dummy.position.set(c.x+.5, c.b + yy, c.y+.5); dummy.rotation.set(0, c.r, 0); dummy.scale.set(c.w + 0.022, hh, c.d + 0.022); dummy.updateMatrix(); rim.setMatrixAt(i*3 + j, dummy.matrix); col.setRGB(0.8, 0.78, 0.74); rim.setColorAt(i*3 + j, col); });
       const off = c.d/2 + 0.008, lx = (hash(c.x, c.y, 31) - .5)*c.w*0.4; dummy.position.set(c.x+.5 + sn*off + cs*lx, c.b + c.h*0.62, c.y+.5 + cs*off - sn*lx); dummy.rotation.set(0, c.r, 0); dummy.scale.set(1,1,1); dummy.updateMatrix(); lab.setMatrixAt(i, dummy.matrix);
-      const hz = hash(c.x, c.y, 32) < 0.45; col.setRGB(hz ? 0.78 : 0.45, hz ? 0.42 : 0.5, hz ? 0.1 : 0.45); lab.setColorAt(i, col); });
+      const hz = hash(c.x, c.y, 32) < 0.45; col.setRGB(hz ? 0.9 : 0.6, hz ? 0.62 : 0.62, hz ? 0.35 : 0.58); lab.setColorAt(i, col); });
     scene.add(rim); scene.add(lab); }
   // racks
   const rk = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (grid[y][x] === 'R') rk.push([x,y]);
@@ -594,6 +594,51 @@ function build(){
     const r = 0.035 + Math.random()*0.05, p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, n, 8), pipeMat);
     p.position.set(horiz ? x0 + n/2 : x0 + .5, hh - 0.12 - Math.random()*0.15, horiz ? y0 + .5 : y0 + n/2); if (horiz) p.rotation.z = Math.PI/2; else p.rotation.x = Math.PI/2; scene.add(p);
   }
+
+  // ======== realism pass: reflections, contact shadows, wet patches, grime, blood, steam, light shafts ========
+  const mkTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 2; return t; };
+  { const faces = []; for (let f = 0; f < 6; f++){ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 64);
+      g.addColorStop(0, f === 2 ? '#1a2a26' : '#0c1614'); g.addColorStop(1, '#030706'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+      x.fillStyle = f === 2 ? '#ffe0b8' : '#ffb870'; if (f === 2){ for (let i = 0; i < 4; i++) x.fillRect(8 + i*14, 14 + (i%2)*20, 8, 30); } else { x.fillRect(10 + f*4, 6, 22, 5); x.fillRect(34, 8, 12, 4); }
+      faces.push(c); }
+    const env = new THREE.CubeTexture(faces); env.needsUpdate = true; scene.environment = env; }
+  const blob = mkTex(128, 128, (x, w, h) => { for (let i = 0; i < 9; i++){ const cx = w/2 + (Math.random()-.5)*w*0.4, cy = h/2 + (Math.random()-.5)*h*0.4, r = w*(0.16 + Math.random()*0.2), g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.6, 'rgba(255,255,255,0.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); } });
+  const soft = mkTex(64, 64, (x, w, h) => { const g = x.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  const edge = mkTex(8, 64, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  const streak = mkTex(64, 256, (x, w, h) => { for (let i = 0; i < 10; i++){ const sx = Math.random()*w, sw = 1 + Math.random()*4, len = h*(0.35 + Math.random()*0.65), g = x.createLinearGradient(0, 0, 0, len); g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(sx, 0, sw, len); } const t = x.createLinearGradient(0, 0, 0, h*0.3); t.addColorStop(0, 'rgba(255,255,255,0.6)'); t.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = t; x.fillRect(0, 0, w, h*0.3); });
+  const zoneOf = (x, y) => ZONES.find(zz => x >= zz.r[0] && x <= zz.r[2] && y >= zz.r[1] && y <= zz.r[3]);
+  const decal = (tex, mat, items) => { if (!items.length) return null; mat.map = tex; mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
+    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, items.length); m.frustumCulled = false; dummy.rotation.order = 'YXZ';
+    items.forEach((t, i) => { dummy.position.set(t.x, t.y, t.z); dummy.rotation.set(t.rx || 0, t.ry || 0, t.rz || 0); dummy.scale.set(t.sx, t.sy, 1); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); }); dummy.rotation.order = 'XYZ'; scene.add(m); return m; };
+  const flatFree = (x, y) => '.'.includes(grid[y][x]) && !STAIRS[y*MW + x];
+  // contact shadows where walls meet the floor, and under solid props
+  { const ao = [], blobs = [];
+    wc.forEach(([x, y]) => { for (const [dx, dy] of sides){ if (!'.san'.includes(tileAt(x+dx, y+dy))) continue; ao.push({x:x+.5+dx*.75, y:HF[(y+dy)*MW + x+dx] + 0.004, z:y+.5+dy*.75, rx:-Math.PI/2, ry:Math.atan2(dx, dy), sx:1, sy:0.5}); } });
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ const t = grid[y][x]; if ('cRLPb'.includes(t) && !STAIRS[y*MW + x]) blobs.push({x:x+.5, y:HF[y*MW + x] + 0.005, z:y+.5, rx:-Math.PI/2, sx:1.7, sy:1.7}); }
+    decal(edge, new THREE.MeshBasicMaterial({color:0x000000, opacity:0.62}), ao); decal(soft, new THREE.MeshBasicMaterial({color:0x000000, opacity:0.55}), blobs); }
+  // wet patches (glossy, they pick up lamp and torch highlights), blood, wall grime
+  { const wet = [], blood = [], trail = [], grime = [], rust = [];
+    for (let y = 1; y < MH-1; y++) for (let x = 1; x < MW-1; x++){
+      if (flatFree(x, y)){ const z = zoneOf(x, y), fl = HF[y*MW + x];
+        if (hash(x, y, 101) < (z && (z.n === 'PLANT ROOM' || z.n === 'SERVICE TUNNELS') ? 0.14 : 0.04)){ const sz = 0.8 + hash(x, y, 102)*1.3; wet.push({x:x + hash(x, y, 103), y:fl + 0.004, z:y + hash(x, y, 104), rx:-Math.PI/2, rz:hash(x, y, 105)*6.3, sx:sz, sy:sz*(0.7 + hash(x, y, 106)*0.5)}); }
+        if (z && (z.n === 'QUARANTINE WARD' || z.n === 'CRYO DECK' || z.n === 'DOCK 9') && hash(x, y, 111) < 0.035){ const sz = 0.5 + hash(x, y, 112)*0.9; blood.push({x:x + hash(x, y, 113), y:fl + 0.006, z:y + hash(x, y, 114), rx:-Math.PI/2, rz:hash(x, y, 115)*6.3, sx:sz, sy:sz*0.8});
+          if (hash(x, y, 116) < 0.4){ const L = 1.4 + hash(x, y, 117)*1.6, a = hash(x, y, 118)*6.3; trail.push({x:x + .5 + Math.cos(a)*L*0.5, y:fl + 0.0065, z:y + .5 + Math.sin(a)*L*0.5, rx:-Math.PI/2, rz:-a + Math.PI/2, sx:0.35, sy:L}); } } } }
+    wc.forEach(([x, y]) => { for (const [dx, dy] of sides){ if (!'.san'.includes(tileAt(x+dx, y+dy))) continue; const hh = hAt(x+dx, y+dy), fl = HF[(y+dy)*MW + x+dx];
+      if (hash(x, y, 121 + dx*3 + dy) < 0.08){ const len = Math.min(hh - fl - 0.2, 1.4 + hash(x, y, 122)*1.6); grime.push({x:x+.5+dx*.506, y:hh - 0.15 - len/2, z:y+.5+dy*.506, ry:Math.atan2(dx, dy), sx:0.55 + hash(x, y, 123)*0.45, sy:len}); }
+      else if (hash(x, y, 131 + dx*3 + dy) < 0.05) rust.push({x:x+.5+dx*.507, y:fl + 0.55 + hash(x, y, 132)*0.6, z:y+.5+dy*.507, ry:Math.atan2(dx, dy), sx:0.5 + hash(x, y, 133)*0.5, sy:0.5 + hash(x, y, 134)*0.5}); } });
+    decal(blob, new THREE.MeshStandardMaterial({color:0x0d1a1a, roughness:0.03, metalness:0.9, opacity:0.95, envMapIntensity:5}), wet);
+    decal(blob, new THREE.MeshStandardMaterial({color:0x2c0505, roughness:0.18, metalness:0.15, opacity:0.9}), blood);
+    decal(blob, new THREE.MeshStandardMaterial({color:0x3a0707, roughness:0.22, metalness:0.1, opacity:0.75}), trail);
+    decal(streak, new THREE.MeshLambertMaterial({color:0x0c0907, opacity:0.5}), grime); decal(blob, new THREE.MeshLambertMaterial({color:0x4a2a12, opacity:0.45}), rust); }
+  // steam leaking from low pipes
+  { const src = pipes.filter((t, i) => t.y < 0.5 && hash(i, 7, 141) < 0.22).slice(0, 14); STEAM.items = []; const n = Math.max(1, src.length*(LITE ? 10 : 18)), sp = new Float32Array(n*3);
+    src.forEach((t, k) => { for (let j = 0; j < (LITE ? 10 : 18); j++) STEAM.items.push({x:t.x, y:t.y, z:t.z, age:Math.random()*2.4, life:1.8 + Math.random()*1.2, dx:(Math.random()-.5)*0.18, dz:(Math.random()-.5)*0.18, k}); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sp, 3)); STEAM.pts = new THREE.Points(g, new THREE.PointsMaterial({map:soft, color:0xb5c4be, size:0.7, transparent:true, opacity:0.16, depthWrite:false})); STEAM.pts.frustumCulled = false; if (src.length) scene.add(STEAM.pts); }
+  // volumetric light shafts under working lamps, plus a faint torch beam
+  if (!LITE){ const sh = []; LAMPS.forEach(l => { const fl = HF[(l.y|0)*MW + (l.x|0)], H = l.h - 0.1 - fl; let r = 0.95; for (const [dx, dy] of sides){ for (let d = 0.25; d < r + 0.3; d += 0.25) if (tileAt((l.x + dx*d)|0, (l.y + dy*d)|0) === '#'){ r = Math.min(r, d - 0.15); break; } } if (r > 0.35 && H > 1.2) sh.push({x:l.x, y:fl + H/2, z:l.y, r, H}); });
+    if (sh.length){ const cm = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 16, 1, true), new THREE.MeshBasicMaterial({map:edge, color:0xffa860, transparent:true, opacity:0.06, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}), sh.length); cm.frustumCulled = false;
+      sh.forEach((t, i) => { dummy.position.set(t.x, t.y, t.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(t.r, t.H, t.r); dummy.updateMatrix(); cm.setMatrixAt(i, dummy.matrix); }); scene.add(cm); }
+    const tg = new THREE.ConeGeometry(2.3, 11, 20, 1, true); tg.translate(0, -5.5, 0); torchCone = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({map:edge, color:0xfff0d8, transparent:true, opacity:0.05, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide})); torchCone.rotation.x = Math.PI/2; torchCone.position.set(0.12, -0.12, -0.1); torchCone.frustumCulled = false; cam.add(torchCone); }
   // dust motes
   const dg = new THREE.BufferGeometry(); const dp = new Float32Array(260*3); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
   DUST.base = Array.from({length:260}, () => [Math.random()*8, Math.random()*CH, Math.random()*8, (Math.random()-.5)*0.15, 0.02 + Math.random()*0.04]);
@@ -714,34 +759,57 @@ function buildAlien(){
   AL.scale.setScalar(1.35); scene.add(AL); loadAlienModel();
 }
 
-/* ---------- creature model: baked glTF (CC-BY 4.0, "ALIEN" by EdDeasy) with procedural gait; procedural body stays as fallback ---------- */
-const AU_M = {ph:{value:0}, amp:{value:0}, t:{value:0}};
+/* ---------- creature model: baked glTF (CC-BY 4.0, "ALIEN" by EdDeasy), auto-rigged here with a 25-bone skeleton and animated in code ---------- */
 async function loadAlienModel(){
   try{
-    const base = 'assets/alien/', meta = await (await fetch(base + 'alien.json')).json(), buf = await (await fetch(base + 'alien.bin')).arrayBuffer();
+    const base = 'assets/alien/', J = await (await fetch(base + 'alien.json')).json(), buf = await (await fetch(base + 'alien.bin')).arrayBuffer(), meta = J.meshes;
     const tl = new THREE.TextureLoader(), names = ['u0v0', 'u0v1', 'u0v2'], aniso = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
     const tex = n => new Promise((ok, no) => tl.load(base + n, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.anisotropy = aniso; ok(t); }, undefined, no));
-    const GAIT = [
-      '',
-      'float below = clamp((0.98 - position.y)/0.98, 0.0, 1.0); below *= below; float sd = position.x > 0.0 ? 0.0 : 3.14159; transformed.z += sin(uPh + sd)*uAmp*below*0.34; transformed.y += max(0.0, cos(uPh + sd))*uAmp*below*0.08; transformed.x += sin(uPh*0.5)*uAmp*below*0.03;',
-      ''];
-    const TAIL = 'float tl = clamp((-position.z - 0.25)/1.5, 0.0, 1.0); transformed.x += sin(uT*2.2 + position.z*3.2)*0.15*tl*tl*(0.5 + uAmp*0.5); transformed.y += sin(uT*1.7 + position.z*2.0)*0.035*tl;';
-    const model = new THREE.Group();
+    const S = 0.68, pivot = new THREE.Group(), inner = new THREE.Group(), model = new THREE.Group();
+    pivot.rotation.y = Math.PI; pivot.scale.setScalar(S); pivot.position.y = 0.95*S; model.position.y = -0.95; inner.add(model); pivot.add(inner); AL.add(pivot);
+    const bones = J.bones.map(b => { const o = new THREE.Bone(); o.name = b.n; return o; }), by = {};
+    J.bones.forEach((b, i) => { const o = bones[i]; by[b.n] = o; o.userData.rest = b.pos.slice(); if (b.p >= 0){ const pp = J.bones[b.p].pos; o.position.set(b.pos[0] - pp[0], b.pos[1] - pp[1], b.pos[2] - pp[2]); bones[b.p].add(o); } else { o.position.set(b.pos[0], b.pos[1], b.pos[2]); model.add(o); } });
+    AL.updateMatrixWorld(true); const skeleton = new THREE.Skeleton(bones);
     for (let k = 0; k < 3; k++){
       const m = meta[k]; let o = m.o; const f = (n, c) => { const a = new Float32Array(buf, o, n*c); o += n*c*4; return a; };
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(f(m.n, 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(f(m.n, 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(f(m.n, 2), 2)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o, m.i), 1));
-      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, -0.3), 3); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.5, 0, -2.5), new THREE.Vector3(1.5, 2.5, 1));
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(f(m.n, 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(f(m.n, 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(f(m.n, 2), 2));
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o, m.i), 1)); o += m.i*2;
+      g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, o, m.n*4), 4)); o += m.n*4; g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, o, m.n*4), 4, true));
       const [map, nrm] = await Promise.all([tex(names[k] + '_c.jpg'), tex(names[k] + '_n.jpg')]);
-      const mat = new THREE.MeshStandardMaterial({map, normalMap:nrm, roughness:k === 2 ? 0.25 : 0.42, metalness:0.28, side:THREE.DoubleSide, emissive:0x0c0705});
-      const code = GAIT[k] + (k === 0 ? TAIL : '');
-      mat.onBeforeCompile = sh => { sh.uniforms.uPh = AU_M.ph; sh.uniforms.uAmp = AU_M.amp; sh.uniforms.uT = AU_M.t;
-        sh.vertexShader = 'uniform float uPh; uniform float uAmp; uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position);\n' + code); };
-      const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.castShadow = true; model.add(mesh);
+      const mat = new THREE.MeshStandardMaterial({map, normalMap:nrm, roughness:k === 2 ? 0.25 : 0.42, metalness:0.28, side:THREE.DoubleSide, emissive:0x0c0705}); mat.skinning = true;
+      const mesh = new THREE.SkinnedMesh(g, mat); mesh.frustumCulled = false; mesh.castShadow = true; model.add(mesh); mesh.updateMatrixWorld(true); mesh.bind(skeleton, mesh.matrixWorld);
     }
-    const S = 0.68, pivot = new THREE.Group(), inner = new THREE.Group(); pivot.rotation.y = Math.PI; pivot.scale.setScalar(S); pivot.position.y = 0.95*S; model.position.y = -0.95;
-    inner.add(model); pivot.add(inner); AL.add(pivot); alienParts.body.visible = false; alienParts.model = {pivot, inner};
-    if (renderer) renderer.compile(scene, cam);
+    const rig = {b:by, model, bones, st:{lean:0, arm:0, open:0, yaw:0}, ankleRest:{ftR:0.15, ftL:0.25}}; alienParts.rig = rig; alienParts.model = {pivot, inner};
+    alienParts.body.visible = false; if (renderer) renderer.compile(scene, cam);
   } catch (e){ console.warn('alien model unavailable, using procedural body', e); }
+}
+const _v3 = new THREE.Vector3();
+function poseAlien(dt, ctx){
+  const R = alienParts.rig, b = R.b, st = R.st, k = Math.min(1, dt*7), gait = clamp(ctx.amp/0.9, 0, 1.35), ph = ctx.ph, s = Math.sin(ph), c = Math.cos(ph), t = T;
+  st.lean += ((ctx.stunned ? -0.3 : ctx.lunging ? 0.42 : ctx.hunting ? 0.24 : ctx.moving ? 0.1 : 0.03) - st.lean)*k;
+  st.arm += ((ctx.stunned ? 0.4 : ctx.lunging ? -1.0 : ctx.hunting ? -0.5 : ctx.moving ? -0.12 : 0) - st.arm)*k;
+  st.open += ((ctx.stunned ? 0.5 : ctx.lunging ? -0.35 : ctx.hunting ? -0.15 : 0) - st.open)*k;
+  const idle = 1 - Math.min(1, gait*2), flail = ctx.stunned ? Math.sin(t*22) : 0;
+  const A = 0.62*gait;
+  b.thR.rotation.x = 0.10 + A*s + idle*Math.sin(t*0.9)*0.02;
+  b.thL.rotation.x = -0.45 - A*s;
+  b.shR.rotation.x = 0.14 + gait*0.95*Math.max(0, -c); b.shL.rotation.x = 0.22 + gait*0.95*Math.max(0, c);
+  b.ftR.rotation.x = -(b.thR.rotation.x + b.shR.rotation.x) + 0.12 + 0.25*gait*Math.max(0, -c);
+  b.ftL.rotation.x = -(b.thL.rotation.x + b.shL.rotation.x) + 0.12 + 0.25*gait*Math.max(0, c);
+  b.pelvis.rotation.y = 0.11*s*gait; b.pelvis.rotation.z = 0.035*s*gait; b.pelvis.rotation.x = st.lean*0.25;
+  b.spine1.rotation.x = st.lean*0.6 + Math.sin(t*1.5)*0.012; b.spine1.rotation.y = -0.08*s*gait; b.chest.rotation.x = st.lean*0.35 + Math.sin(t*1.5 + 0.6)*0.02; b.chest.rotation.y = -0.1*s*gait;
+  const yaw = alienParts.head.rotation.y; b.neck.rotation.y = yaw*0.4; b.head.rotation.y = yaw*0.6 + Math.sin(t*0.7)*0.05*idle; b.head.rotation.x = st.open*0.8 + Math.sin(t*1.1)*0.02 - st.lean*0.5; b.neck.rotation.x = st.open*0.3;
+  const aw = 0.5*gait;
+  b.uaR.rotation.x = -0.55 + st.arm*0.9 - aw*s + flail*0.35 + Math.sin(t*1.3)*0.03; b.uaR.rotation.z = -0.15 - (ctx.lunging ? 0.25 : 0);
+  b.uaL.rotation.x = 0.0 + st.arm*0.7 + aw*s + flail*0.3 + Math.sin(t*1.2 + 1)*0.03; b.uaL.rotation.z = 0.15 + (ctx.lunging ? 0.25 : 0);
+  b.faR.rotation.x = -0.35 + st.arm*0.5 - 0.15*gait*Math.max(0, s); b.faL.rotation.x = -0.35 + st.arm*0.5 - 0.15*gait*Math.max(0, -s);
+  b.hR.rotation.x = 0.2 + Math.sin(t*2.2)*0.05; b.hL.rotation.x = 0.2 + Math.sin(t*2.0 + 1)*0.05;
+  const tw = 0.2 + 0.25*gait + (ctx.hunting ? 0.1 : 0);
+  for (let i = 0; i < 8; i++){ const tb = b['t' + i]; tb.rotation.y = Math.sin(t*2.0 - i*0.55)*tw*(i ? 0.9 : 0.5); tb.rotation.x = Math.sin(t*1.5 - i*0.4)*0.05 + (i === 0 ? st.lean*0.2 : 0); }
+  // keep the lowest foot planted: measure ankle lift against rest height with the pelvis at rest, then drop the pelvis by the smaller lift
+  R.model.updateMatrixWorld(true); b.pelvis.position.y = b.pelvis.userData.rest[1]; b.pelvis.updateMatrixWorld(true);
+  let lo = 1e9; for (const [n, rest] of [['ftR', 0.15], ['ftL', 0.25]]){ _v3.setFromMatrixPosition(b[n].matrixWorld); R.model.worldToLocal(_v3); lo = Math.min(lo, _v3.y - rest); }
+  b.pelvis.position.y = b.pelvis.userData.rest[1] - lo + (ctx.moving ? Math.abs(s)*0.015 : 0) - (ctx.hunting ? 0.03 : 0);
 }
 function animAlien(dt){
   if (!AL) return; const hunting = A.state === 'hunt' || A.state === 'flee', lunging = A.lungeT > 0, stunned = A.stun > 0;
@@ -755,8 +823,8 @@ function animAlien(dt){
   const want = A.state === 'hunt' ? -clamp(rel, -1.1, 1.1) : Math.sin(T*0.9)*0.18*(A.moving ? 0.2 : 1); alienParts.head.rotation.y += (want - alienParts.head.rotation.y)*Math.min(1, dt*(hunting ? 14 : 3));
   const open = stunned ? 1.5 : lunging ? 1.25 : hunting ? 0.85 : A.state === 'search' ? 0.3 : 0.05;
   alienParts.petals.forEach(p => { p.rotation.x += (-open - p.rotation.x)*Math.min(1, dt*10); }); alienParts.core.scale.setScalar(0.5 + open*1.3 + Math.sin(T*8)*0.05);
-  if (alienParts.model){ AU_M.ph.value = A.ph; AU_M.amp.value += (amp - AU_M.amp.value)*Math.min(1, dt*8); AU_M.t.value = T; const im = alienParts.model.inner, lm = stunned ? -0.3 : lunging ? 0.42 : hunting ? 0.26 : A.moving ? 0.1 : 0.02;
-    im.rotation.x += (lm - im.rotation.x)*Math.min(1, dt*7); im.rotation.y = alienParts.head.rotation.y*0.4; alienParts.model.pivot.position.y = 0.95*0.68 + (A.moving ? Math.abs(Math.sin(A.ph))*0.03 : Math.sin(T*1.6)*0.01) - (hunting ? 0.05 : 0); }
+  if (alienParts.rig) poseAlien(dt, {amp, ph:A.ph, moving:A.moving, hunting, lunging, stunned});
+  if (alienParts.model) alienParts.model.pivot.position.y = 0.95*0.68;
   A.fz += (fz(A.x, A.y) - A.fz)*Math.min(1, dt*10); AL.position.set(A.x + (stunned ? (Math.random()-.5)*0.05 : 0), A.fz, A.y); AL.rotation.y = Math.atan2(-Math.cos(A.a), -Math.sin(A.a)); alienLight.position.set(A.x, A.fz + 0.9, A.y); alienLight.intensity = 0.55 + open*0.9 + (A.hitFlash > 0 ? 2.5 : 0);
 }
 
@@ -1181,6 +1249,8 @@ function renderFrame(now){
   const flick = 0.75 + 0.25*Math.sin(now*23)*Math.sin(now*7.3), red = alarm ? (0.5 + 0.5*Math.sin(now*(alarm > 0.9 ? 9 : 4))) : 0;
   lampLights.forEach((l,i) => { l.color.setRGB(1, 0.69 - red*0.5, 0.44 - red*0.4); l.intensity = (0.8*flick + red*0.8)*(i === 0 ? (lampSpot.visible ? 0.35 : 1) : 0.8); });
   lampSpot.intensity = (1.5*flick + red*1.2); lampSpot.color.setRGB(1, 0.69 - red*0.5, 0.44 - red*0.4);
+  if (STEAM.pts){ const arr = STEAM.pts.geometry.attributes.position.array; for (let i = 0; i < STEAM.items.length; i++){ const q = STEAM.items[i]; q.age += 0.016; if (q.age > q.life) q.age = 0; const u = q.age/q.life; arr[i*3] = q.x + q.dx*u*3 + Math.sin(now*1.3 + i)*0.03; arr[i*3+1] = q.y + u*1.5 + (STAIRS[0] ? 0 : 0); arr[i*3+2] = q.z + q.dz*u*3; } STEAM.pts.geometry.attributes.position.needsUpdate = true; STEAM.pts.material.opacity = 0.14 + 0.05*Math.sin(now*0.7); }
+  if (torchCone) torchCone.visible = fl > 0 && quality < 2;
   // dust
   if (DUST.pts){ const arr = DUST.pts.geometry.attributes.position.array; DUST.base.forEach((b,i) => { const x = ((b[0] + now*b[3]) % 8 + 8) % 8, y = ((b[1] + now*b[4]) % CH + CH) % CH, z = ((b[2]) % 8 + 8) % 8; arr[i*3] = cx - 4 + x; arr[i*3+1] = y + P.fz; arr[i*3+2] = cz - 4 + z; }); DUST.pts.geometry.attributes.position.needsUpdate = true; }
   // alien + animated terminals
@@ -1312,7 +1382,7 @@ $('startBtn').onclick = showStory; $('storyNext').onclick = storyNext; $('storyS
 $('skipBtn').onclick = () => { mode = 'end'; if (!renderer && typeof THREE !== 'undefined'){ try { initThree(); build(); } catch(_){} } $('dosTag').textContent = 'RECRUITER MODE · FULL DOSSIER'; buildCards($('dosCards'), true); show('dossier'); };
 $('loopBtn').onclick = () => { loop++; $('flash').style.opacity = 1; show(null); mode = 'play'; paused = false; tone(300, 0.6, 0.05, 'sine', 0, 900); startLoop(false); last = performance.now(); lockPtr(); };
 $('againBtn').onclick = () => { Object.assign(W, {cur:'shotgun', pistol:8, shell:0, frags:1, hasSG:false}); equip('pistol'); FRAG.forEach(f => f.done = false); syncDoors(true); loop = 1; heat.fill(0); zoneSeen = {}; P.decoys = 0; PICKUPS.forEach(p => p.m.visible = true); mode = 'title'; show('title'); };
-window.__dbg = {get DR(){return DR;}, W, D, AMMO, nades, fire, throwFrag, hitAlien, startFlee, equip, updateDrone, P, A, FRAG, grid, K, update, renderFrame, begin, interact, caught, syncDoors, get mode(){return mode;}, get dead(){return dead;}, get loop(){return loop;}, get quality(){return quality;}, get renderer(){return renderer;}, alienParts, animAlien, fz, HF, STAIRS, EXP, drawMaps, exploreTick, setMap(v){mapOn=v;}, setQuality, POST, bfs, tileAt, TL, ZONES, hAt, MW, MH, HT, SP, START, ASTART, DOORS, LAMPS, heat};
+window.__dbg = {get DR(){return DR;}, W, D, AMMO, nades, fire, throwFrag, hitAlien, startFlee, equip, updateDrone, P, A, FRAG, grid, K, update, renderFrame, begin, interact, caught, syncDoors, get mode(){return mode;}, get dead(){return dead;}, get loop(){return loop;}, get quality(){return quality;}, get renderer(){return renderer;}, get scene(){return scene;}, STEAM, alienParts, animAlien, fz, HF, STAIRS, EXP, drawMaps, exploreTick, setMap(v){mapOn=v;}, setQuality, POST, bfs, tileAt, TL, ZONES, hAt, MW, MH, HT, SP, START, ASTART, DOORS, LAMPS, heat};
 </script>
 </body>
 </html>
