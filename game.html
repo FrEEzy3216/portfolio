@@ -149,9 +149,9 @@
    Inspired by the genre of stalker-horror; not affiliated with any film
    or game franchise.
    ===================================================================== */
-const DATA = {"map": ["################################################", "#T.P.P.P.P.###....cL.....cc...c.T###........n.T#", "#..........###..c..c.c.cc..c.....###..R..R..R..#", "#L.........###cc..c..............###..R..R..R.L#", "#...........1.c.c.............c...2...R..R..R..#", "#....s.....###......c.c..c.....c.###..R..R..R..#", "#..........###.cc................###L.R..R..R..#", "#..........###c.............c....###...........#", "#.........L###c..n...c...c..cc...###...........#", "#####.#################1#################2######", "#.L..............L.........L..a................#", "#...............................L.............L#", "########3##########3##############4#####4#######", "#..c..L#..c...#.......c###..c.......cL.........#", "#...c..#.n....#........###......cc.cc.....cc...#", "#......#c.....#.......L###.c.c.....c......c....#", "#......#.....L#........###.....................#", "#......#...c..#....c.c.###c...cc......c..c.c..c#", "#..........c.......c...###L..c.........c.......#", "#.....L#......#n..c....###..c.....n...c....c...#", "#......#....c.#L.......###.c..c.......c.c......#", "#....c.#......#.c......###.....c...ccc...c.....#", "#.c....#......#........###.......c...c..c.c....X", "#...........c..........###..c.....c........c...#", "#..........n............4....c.c........c....c.#", "#L....c......c.........###...n.....c.....c.....#", "####.#####.######L####.###c...c....c...ccc..c..#", "#..........L...c.......###.c....c.......cc.....#", "#...n...............c.L###..c............c....L#", "#...c.....c..c...c...c.###...c..c.c..cc...cn...#", "#............c.c..c....###L........c.....c.....#", "#...........c..........###....c..........c.....#", "#T...L............Lc.c.###c......Lc...c..c....T#", "################################################"], "wp": [[5, 5, "cryo deck"], [8, 10, "main concourse"], [24, 10, "main concourse"], [40, 10, "main concourse"], [16, 3, "cargo hold"], [28, 6, "cargo hold"], [23, 3, "cargo hold"], [40, 4, "data core"], [10, 18, "quarantine ward"], [5, 29, "quarantine ward"], [16, 29, "quarantine ward"], [30, 16, "dock 9"], [38, 25, "dock 9"], [44, 17, "dock 9"], [30, 30, "dock 9"]], "tl": [[1, 1], [32, 1], [46, 1], [1, 32], [46, 32]], "sp": [[2, 1], [32, 2], [46, 2], [2, 32], [45, 32]]};
+const DATA = {"map": ["########################################################################", "########################################################################", "##T.P.P.PLP.P..#..L..c...........T#.................T#...c.....L.c..c.##", "##.............#........n.c.......#...R..R.cR..R..R..#..c...........n.##", "##............L#.....c.c..c.......#...R..R..R..R..R..#.......cc.......##", "##..s..........#..cc..cc......c...#...R..R..R..R..R..#....L#####.....c##", "##.............#........c.....cc..#...R..Rn.R..R..Rc.#.....#####......##", "##.......###.##1...cc.......cc.c..2........c..c............#####..c..c##", "##.............#......cc.c.ccc....#...........c......#.c...#####..c...##", "##.............#.......c.cc..cc...#...R..R..R..R..R.L#.....#####L.....##", "##.............#......nc..c.......#L..R..R..Rc.R..R..#.....n..c.......##", "##.............#...c.........c....#...R..R..R..R..R..#...c............##", "##.L.....n.....#..L......Lc....c.c#.......L..........#..L.............##", "#######.##############1#######################2###################2#####", "##......L.....L#######.#######################.###################.#####", "##.............#######.#######################.###################.#####", "##.RRR...RRRRR.#######.#######################.###################.#####", "##.............#######.#####...L.........L..##.###################.#####", "##.RRR...RRRRR.#######.#####..n.............##.###################.#####", "##.c...........#######.#####...##.....n##...##.###################.#####", "##.......Lc....#######.#####L..##......##...##.###################.#####", "######.####.##########.#####................##.###################.#####", "##....................................................................##", "##.................................##.................................##", "##.................................##.....................a...........##", "##....................................................................##", "########3###########3#######................######4#############4#######", "##.cL......L.....L.....c...#L..##.....L##...###......cL.cc..L.......L.##", "##.......#......#..........#...##......##...###c......................##", "##c......#......#..........#....L...........###.........c.......c.....##", "##.......#......#..c.....c.#.............L..###.c........c.c......c.c.##", "##......n#......#.........L###.#####.#####.####.......c...............##", "##.......#L.....#.......c..###.#####.#####.####..c...c...c..c....c....##", "##L...c....................###.#####.#####.####.ccc...c.....cc.......L##", "##.......#......#..........##.................#c.......c.c............##", "##.......#.....c#L.........###.#####.#####.####...........cn.c........##", "##c......#.....c#..........###.#####.#####.####.............c....c....##", "##.......#......#..c.......###.#####.#####.####...c.........c..c.c....##", "##..c....#c.....#.c........3.....n............4..c..c...........c.c....X", "##.......#..c...#c.....cc..###.#####.#####.####..c....c..c............##", "##L......#......#..........###.#####.#####.####.....c...c.c...........##", "##c........................###.#####.#####n####....c..................##", "##.........Lc.............c##.................#cc...c.cc.........cc...##", "#####.######.#######.###L#####.#####.#####.####.........n...c.cc.....c##", "##....L....................###.#####.#####.####L.c....c...c...........##", "##..c......c.............c.###.#####.#####.####.............c...c.....##", "##............c....c......c#.................##.c..cc..c.c............##", "##..........c.............c###.#####.#####.####..................c....##", "##.....c...................####################..c....c.c..cc...cc....##", "##T..L......L..c...L.......####################.......c.L..n......L..T##", "########################################################################", "########################################################################"], "wp": [[14, 12, "cryo deck"], [7, 4, "cryo deck"], [3, 10, "cryo deck"], [11, 6, "cryo deck"], [9, 11, "cryo deck"], [2, 5, "cryo deck"], [14, 2, "cryo deck"], [9, 19, "plant room"], [14, 20, "plant room"], [3, 20, "plant room"], [12, 15, "plant room"], [3, 14, "plant room"], [17, 2, "cargo hold"], [32, 3, "cargo hold"], [30, 10, "cargo hold"], [18, 9, "cargo hold"], [25, 5, "cargo hold"], [23, 12, "cargo hold"], [38, 7, "data core"], [49, 2, "data core"], [45, 9, "data core"], [42, 3, "data core"], [51, 11, "data core"], [35, 2, "data core"], [35, 12, "data core"], [54, 11, "reactor annex"], [69, 11, "reactor annex"], [67, 3, "reactor annex"], [61, 10, "reactor annex"], [55, 4, "reactor annex"], [63, 23, "main concourse"], [9, 23, "main concourse"], [24, 25, "main concourse"], [52, 24, "main concourse"], [37, 25, "main concourse"], [36, 28, "atrium"], [31, 23, "atrium"], [40, 23, "atrium"], [30, 30, "atrium"], [42, 30, "atrium"], [34, 18, "atrium"], [43, 18, "atrium"], [30, 40, "service tunnels"], [44, 46, "service tunnels"], [42, 37, "service tunnels"], [36, 33, "service tunnels"], [37, 42, "service tunnels"], [28, 46, "service tunnels"], [30, 31, "service tunnels"], [7, 36, "quarantine ward"], [14, 27, "quarantine ward"], [19, 34, "quarantine ward"], [24, 29, "quarantine ward"], [3, 29, "quarantine ward"], [4, 49, "quarantine ward"], [22, 49, "quarantine ward"], [12, 48, "quarantine ward"], [20, 42, "quarantine ward"], [25, 38, "quarantine ward"], [2, 42, "quarantine ward"], [14, 38, "quarantine ward"], [58, 41, "dock 9"], [51, 39, "dock 9"], [69, 27, "dock 9"], [68, 40, "dock 9"], [51, 30, "dock 9"], [63, 33, "dock 9"], [50, 49, "dock 9"], [61, 49, "dock 9"], [58, 27, "dock 9"], [69, 48, "dock 9"]], "tl": [[2, 2], [33, 2], [52, 2], [2, 49], [69, 49]], "sp": [[3, 2], [33, 3], [52, 3], [3, 49], [68, 49]], "zr": {"CRYO DECK": [2, 2, 14, 12], "CARGO HOLD": [16, 2, 33, 12], "DATA CORE": [35, 2, 52, 12], "REACTOR ANNEX": [54, 2, 69, 12], "PLANT ROOM": [2, 14, 14, 20], "ATRIUM": [28, 17, 43, 30], "MAIN CONCOURSE": [2, 22, 69, 25], "SERVICE TUNNELS": [28, 31, 45, 49], "QUARANTINE WARD": [2, 27, 26, 49], "DOCK 9": [47, 27, 69, 49]}, "hz": {"CRYO DECK": 2.0, "CARGO HOLD": 2.9, "DATA CORE": 2.1, "REACTOR ANNEX": 3.5, "PLANT ROOM": 1.8, "ATRIUM": 3.5, "MAIN CONCOURSE": 2.3, "SERVICE TUNNELS": 1.3, "QUARANTINE WARD": 1.7, "DOCK 9": 3.2}, "start": [4, 5], "astart": [58, 24]};
 const MAPSRC = DATA.map, WPS = DATA.wp, TL = DATA.tl, SP = DATA.sp;
-const MW = 48, MH = 34, CH = 1.7;
+const MW = MAPSRC[0].length, MH = MAPSRC.length, CH = 1.7, ZR = DATA.zr, HZ = DATA.hz, START = DATA.start, ASTART = DATA.astart;
 const grid = MAPSRC.map(r => r.split(''));
 const LITE = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || innerWidth < 720;
 const $ = id => document.getElementById(id);
@@ -179,13 +179,23 @@ const FRAG = [
 ];
 const fragAt = {}; TL.forEach((t,i) => { FRAG[i].done = false; fragAt[t[0]+','+t[1]] = i; });
 const ZONES = [
-  {n:'CRYO DECK', c:'CH.1', r:[1,1,10,8], say:'CHRONOS: Temporal anchor stable. Welcome back, analyst.'},
-  {n:'CARGO HOLD', c:'CH.2', r:[14,1,32,8], say:'CHRONOS: Manifest corrupted. Fourteen thousand crates. One of them is not cargo.'},
-  {n:'DATA CORE', c:'CH.3', r:[36,1,46,8], say:'CHRONOS: Ledger integrity 61%. Records are deleting themselves.'},
-  {n:'MAIN CONCOURSE', c:'', r:[1,10,46,11], say:'CHRONOS: It is listening. Move quietly on the grating.'},
-  {n:'QUARANTINE WARD', c:'CH.4', r:[1,13,22,32], say:'CHRONOS: Soft-deleted does not mean gone. Do not trust the beds.'},
-  {n:'DOCK 9', c:'CH.5', r:[26,13,46,32], say:'CHRONOS: Airlock cycle requires all five trace logs.'}
+  {n:'CRYO DECK', c:'CH.1', say:'CHRONOS: Temporal anchor stable. Welcome back, analyst.'},
+  {n:'CARGO HOLD', c:'CH.2', say:'CHRONOS: Manifest corrupted. Fourteen thousand crates. One of them is not cargo.'},
+  {n:'DATA CORE', c:'CH.3', say:'CHRONOS: Ledger integrity 61%. Records are deleting themselves.'},
+  {n:'REACTOR ANNEX', c:'', say:'CHRONOS: The reactor is cold. Something in here is not.'},
+  {n:'PLANT ROOM', c:'', say:'CHRONOS: Growth racks. Nothing here has been watered in years.'},
+  {n:'ATRIUM', c:'', say:'CHRONOS: The ceiling is high enough to hide in. So is it.'},
+  {n:'MAIN CONCOURSE', c:'', say:'CHRONOS: It is listening. Move quietly on the grating.'},
+  {n:'SERVICE TUNNELS', c:'', say:'CHRONOS: Maintenance crawl. One way in, many ways to be found.'},
+  {n:'QUARANTINE WARD', c:'CH.4', say:'CHRONOS: Soft-deleted does not mean gone. Do not trust the beds.'},
+  {n:'DOCK 9', c:'CH.5', say:'CHRONOS: Airlock cycle requires all five trace logs.'}
 ];
+ZONES.forEach(z => { z.r = ZR[z.n]; });
+// per-cell ceiling height (first zone that contains the cell wins; doors keep the standard height)
+const HT = new Float32Array(MW*MH).fill(CH), HSET = new Uint8Array(MW*MH);
+ZONES.forEach(z => { const h = HZ[z.n]; if (!h) return; for (let y = z.r[1]; y <= z.r[3]; y++) for (let x = z.r[0]; x <= z.r[2]; x++){ const k = y*MW + x; if (!HSET[k] && !'1234X'.includes(grid[y][x])){ HT[k] = h; HSET[k] = 1; } } });
+const hAt = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? CH : HT[(y|0)*MW + (x|0)];
+function wallH(x, y){ let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++){ const nx = x+i, ny = y+j; if (nx>=0&&ny>=0&&nx<MW&&ny<MH && grid[ny][nx] !== '#') m = Math.max(m, HT[ny*MW+nx]); } return m || CH; }
 const NOTE_ROOM = WPS.map(w => w[2]);
 
 /* ---------- grid helpers ---------- */
@@ -208,8 +218,8 @@ function bfs(sx, sy, tx, ty){
 }
 
 /* ---------- state ---------- */
-const P = {x:5.5,y:5.5,a:0.2,pitch:0,stam:100,bat:100,crouch:false,ch:0.88,flash:true,hidden:false,hideCell:null,hideA:0,moving:false,sprint:false,tired:false,bob:0,decoys:0};
-const A = {x:30.5,y:10.5,a:Math.PI,state:'patrol',path:[],target:null,wait:0,repath:0,moving:false,lost:0,search:0,lockT:0,seenEnter:false,anim:0,lastSeen:null,ph:0,stun:0,dmg:0,dmgMax:100,fleeT:0,lungeT:0,lungeCd:0,hitFlash:0};
+const P = {x:START[0]+.5,y:START[1]+.5,a:0.2,pitch:0,stam:100,bat:100,crouch:false,ch:0.88,flash:true,hidden:false,hideCell:null,hideA:0,moving:false,sprint:false,tired:false,bob:0,decoys:0};
+const A = {x:ASTART[0]+.5,y:ASTART[1]+.5,a:Math.PI,state:'patrol',path:[],target:null,wait:0,repath:0,moving:false,lost:0,search:0,lockT:0,seenEnter:false,anim:0,lastSeen:null,ph:0,stun:0,dmg:0,dmgMax:100,fleeT:0,lungeT:0,lungeCd:0,hitFlash:0};
 const W = {cur:'pistol', pistol:8, shell:0, frags:1, hasSG:false, cd:0, kick:0, noiseT:0, noiseR:0, flashT:0};
 function hash(a,b,c){ let h = (a*374761393 + b*668265263 + (c||0)*2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 let loop = 1, runT = 0, mode = 'title', paused = false, dead = false, shake = 0, hack = null, subT = 0, last = performance.now(), alarm = 0, T = 0;
@@ -225,9 +235,9 @@ function initThree(){
   renderer = new THREE.WebGLRenderer({canvas:$('view'), antialias:!LITE, powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LITE ? 1 : 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  scene = new THREE.Scene(); scene.background = new THREE.Color(0x030304); scene.fog = new THREE.FogExp2(0x040405, 0.095);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x030605); scene.fog = new THREE.FogExp2(0x050a09, 0.095);
   cam = new THREE.PerspectiveCamera(74, 16/9, 0.04, 60); cam.rotation.order = 'YXZ';
-  scene.add(new THREE.AmbientLight(0x2a2018, 0.9));
+  scene.add(new THREE.AmbientLight(0x1f2c28, 0.95));
   spot = new THREE.SpotLight(0xfff1dc, 2.8, 17, 0.46, 0.55, 1.1); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.camera.near = 0.1; spot.shadow.camera.far = 17; spot.shadow.bias = -0.0008; spot.shadow.normalBias = 0.02;
   scene.add(spot); scene.add(spot.target);
   pLight = new THREE.PointLight(0xffc890, 0.35, 4, 2); scene.add(pLight);
@@ -254,8 +264,9 @@ const PF_COMP = [
  '  c *= expo;',
  '  vec3 hi = max(c - 0.72, 0.); c = min(c, vec3(0.72)) + 0.28*(1. - exp(-hi/0.28));',
  '  float l = dot(c, vec3(.299, .587, .114));',
- '  c = mix(c, c*vec3(0.90, 1.0, 1.08), 1. - smoothstep(0., 0.32, l));',
- '  c = mix(c, c*vec3(1.07, 1.0, 0.90), smoothstep(0.35, 0.95, l));',
+ '  c = mix(vec3(l), c, 0.80);',
+ '  c = mix(c, c*vec3(0.80, 1.05, 0.98), 1. - smoothstep(0., 0.42, l)); c += vec3(0.006, 0.014, 0.012)*(1. - l);',
+ '  c = mix(c, c*vec3(1.14, 1.0, 0.76), smoothstep(0.3, 0.9, l));',
  '  c = clamp(c, 0., 1.); c = mix(c, c*c*(3. - 2.*c), 0.35);',
  '  c *= 1. - vig*smoothstep(0.25, 0.95, length(d)*1.35);',
  '  c += tint;',
@@ -306,7 +317,7 @@ function grime(x, w, h, n, a){ for (let i = 0; i < n; i++){ x.fillStyle = 'rgba(
 const TEX = {};
 function makeTextures(){
   TEX.wall = ctex(256, 256, (x,w,h) => {
-    const g = x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#6c7178'); g.addColorStop(1,'#42484e'); x.fillStyle = g; x.fillRect(0,0,w,h);
+    const g = x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#7a7b6b'); g.addColorStop(1,'#4b4d42'); x.fillStyle = g; x.fillRect(0,0,w,h);
     for (const [px,py,pw,ph] of [[10,10,112,100],[134,10,112,100],[10,122,236,68]]){ x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(px,py,pw,ph); x.strokeStyle = 'rgba(255,255,255,.2)'; x.lineWidth = 2; x.strokeRect(px,py,pw,ph); x.strokeStyle = 'rgba(0,0,0,.65)'; x.strokeRect(px+3,py+3,pw-6,ph-6); }
     for (const [px,py] of [[18,18],[114,18],[142,18],[238,18],[18,102],[114,102],[142,102],[238,102],[18,130],[238,182],[18,182]]){ x.fillStyle = '#25282b'; x.beginPath(); x.arc(px,py,3.5,0,7); x.fill(); x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.arc(px-1,py-1,1.6,0,7); x.fill(); }
     x.fillStyle = '#c29a1c'; for (let i = 0; i < 9; i++){ x.save(); x.beginPath(); x.rect(i*30,h-34,15,16); x.clip(); x.fillRect(i*30,h-34,15,16); x.restore(); }
@@ -379,8 +390,11 @@ function build(){
   TRIMMAT = new THREE.MeshStandardMaterial({color:0x4a443d, roughness:0.5, metalness:0.65});
   // floor + ceiling
   floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), std(TEX.floor, 1.3, 0.45, 0.45)); floorMesh.rotation.x = -Math.PI/2; floorMesh.position.set(MW/2, 0, MH/2); floorMesh.receiveShadow = true; scene.add(floorMesh);
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), lam({map:TEX.ceil})); ceil.rotation.x = Math.PI/2; ceil.position.set(MW/2, CH, MH/2); scene.add(ceil);
   const dummy = new THREE.Object3D(), col = new THREE.Color();
+  const ccells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (grid[y][x] !== '#') ccells.push([x,y]);
+  const ceilMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1), lam({map:TEX.ceil}), ccells.length); ceilMesh.frustumCulled = false;
+  ccells.forEach(([x,y],i) => { dummy.position.set(x+.5, hAt(x,y), y+.5); dummy.rotation.set(Math.PI/2,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); ceilMesh.setMatrixAt(i, dummy.matrix); });
+  scene.add(ceilMesh);
   // walls (only those touching open space)
   const wc = [];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
@@ -388,20 +402,25 @@ function build(){
     for (let j = -1; j <= 1 && !touch; j++) for (let i = -1; i <= 1; i++){ const nx = x+i, ny = y+j; if (nx>=0&&ny>=0&&nx<MW&&ny<MH && grid[ny][nx] !== '#'){ touch = true; break; } }
     if (touch) wc.push([x,y]);
   }
-  wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, CH, 1), std(TEX.wall, 1.2, 0.8, 0.2), wc.length); wallMesh.frustumCulled = false; wallMesh.castShadow = wallMesh.receiveShadow = true;
-  wc.forEach(([x,y],i) => { dummy.position.set(x+.5, CH/2, y+.5); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); wallMesh.setMatrixAt(i, dummy.matrix); const v = 0.8 + Math.random()*0.3; col.setRGB(v, v, v*0.97); wallMesh.setColorAt(i, col); });
+  wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), std(TEX.wall, 1.2, 0.8, 0.2), wc.length); wallMesh.frustumCulled = false; wallMesh.castShadow = wallMesh.receiveShadow = true;
+  wc.forEach(([x,y],i) => { const wh = wallH(x,y); dummy.position.set(x+.5, wh/2, y+.5); dummy.rotation.set(0,0,0); dummy.scale.set(1,wh,1); dummy.updateMatrix(); wallMesh.setMatrixAt(i, dummy.matrix); const v = 0.8 + Math.random()*0.3; col.setRGB(v, v, v*0.97); wallMesh.setColorAt(i, col); });
   scene.add(wallMesh);
+  const fills = [];
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if (grid[y][x] === '#') continue; for (const [dx,dy] of [[1,0],[0,1]]){ const nx = x+dx, ny = y+dy; if (nx >= MW || ny >= MH || grid[ny][nx] === '#') continue; const a = HT[y*MW+x], b = HT[ny*MW+nx]; if (Math.abs(a-b) < 0.05) continue; fills.push({x:(x+nx)/2+.5, z:(y+ny)/2+.5, lo:Math.min(a,b), hi:Math.max(a,b), alongX:!!dx}); } }
+  if (fills.length){ const fm = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), std(TEX.wall, 1.2, 0.8, 0.2), fills.length); fm.frustumCulled = false; fm.castShadow = fm.receiveShadow = true;
+    fills.forEach((f,i) => { dummy.position.set(f.x, (f.lo+f.hi)/2, f.z); dummy.rotation.set(0,0,0); dummy.scale.set(f.alongX ? 0.06 : 1, f.hi-f.lo, f.alongX ? 1 : 0.06); dummy.updateMatrix(); fm.setMatrixAt(i, dummy.matrix); col.setRGB(0.6,0.6,0.58); fm.setColorAt(i, col); }); scene.add(fm); }
   const trim = [], sides = [[1,0],[-1,0],[0,1],[0,-1]];
   wc.forEach(([x,y]) => { for (const [dx,dy] of sides){
     if (!'.san'.includes(tileAt(x+dx,y+dy))) continue;
-    const nx = x+.5+dx*.5, nz = y+.5+dy*.5, rot = Math.atan2(dx,dy);
+    const nx = x+.5+dx*.5, nz = y+.5+dy*.5, rot = Math.atan2(dx,dy), hh = hAt(x+dx,y+dy);
     const add = (w,h,d,py,off,sx) => trim.push({x:nx+dx*off+dy*(sx||0), z:nz+dy*off-dx*(sx||0), y:py, w,h,d,rot});
-    add(1,0.16,0.07,0.08,0.035); add(1,0.05,0.06,0.52,0.03); add(1,0.13,0.08,CH-0.065,0.04);
-    if (((x+y)&1) === 0) add(0.12,CH,0.1,CH/2,0.05,0.4);
+    add(1,0.16,0.07,0.08,0.035); add(1,0.05,0.06,0.52,0.03); add(1,0.13,0.08,hh-0.065,0.04);
+    if (((x+y)&1) === 0) add(0.12,hh,0.1,hh/2,0.05,0.4);
     if (((x*7+y*3)&3) === 0) add(0.5,0.3,0.05,0.95,0.025,-0.1);
     if (Math.random() < 0.45) add(0.15+Math.random()*0.2, 0.12+Math.random()*0.15, 0.05+Math.random()*0.06, 0.3+Math.random()*1.0, 0.03, (Math.random()-.5)*0.6);
   }});
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if ('.sanc'.includes(grid[y][x]) && (x&1) === 0) trim.push({x:x+.5, z:y+.5, y:CH-0.1, w:0.1, h:0.2, d:1, rot:0}); }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if ('.sanc'.includes(grid[y][x]) && (x&1) === 0) trim.push({x:x+.5, z:y+.5, y:hAt(x,y)-0.1, w:0.1, h:0.2, d:1, rot:0}); }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ const h = hAt(x,y); if (h >= 2.8 && '.sanc'.includes(grid[y][x]) && (x % 4) === 0) trim.push({x:x+.5, z:y+.5, y:h-0.2, w:0.34, h:0.4, d:1, rot:0}); if (h >= 2.8 && '.sanc'.includes(grid[y][x]) && (y % 6) === 0) trim.push({x:x+.5, z:y+.5, y:h-0.55, w:1, h:0.12, d:0.2, rot:0}); }
   const trimMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), TRIMMAT, trim.length); trimMesh.frustumCulled = false; trimMesh.castShadow = trimMesh.receiveShadow = true;
   trim.forEach((t,i) => { dummy.position.set(t.x, t.y, t.z); dummy.rotation.set(0, t.rot, 0); dummy.scale.set(t.w, t.h, t.d); dummy.updateMatrix(); trimMesh.setMatrixAt(i, dummy.matrix); const v = 0.7 + Math.random()*0.5; col.setRGB(v, v*0.97, v*0.92); trimMesh.setColorAt(i, col); });
   scene.add(trimMesh);
@@ -409,12 +428,12 @@ function build(){
   const vents = [], pipes = [], strips = [];
   wc.forEach(([x,y]) => { for (const [dx,dy] of sides){
     if (!'.san'.includes(tileAt(x+dx,y+dy))) continue;
-    const nx = x+.5+dx*.5, nz = y+.5+dy*.5, rot = Math.atan2(dx,dy), side = dx ? 1 : 2, ca = dx ? x : y, cg = Math.floor((dx ? y : x)/6), sg = dx + dy*3 + 7;
+    const hh = hAt(x+dx,y+dy), nx = x+.5+dx*.5, nz = y+.5+dy*.5, rot = Math.atan2(dx,dy), side = dx ? 1 : 2, ca = dx ? x : y, cg = Math.floor((dx ? y : x)/6), sg = dx + dy*3 + 7;
     strips.push({x:nx+dx*0.2, z:nz+dy*0.2, rot});
     if (hash(ca, sg*10 + side, cg) < 0.3 && hash(x, y, 5) < 0.85) vents.push({x:nx+dx*0.03, z:nz+dy*0.03, rot});
     else if (hash(ca, sg*10 + side, cg + 50) < 0.5){
       const rx = dx ? Math.PI/2 : 0, rz = dx ? 0 : Math.PI/2;
-      for (const [py, r, off] of [[0.2, 0.06, 0.1], [0.36, 0.055, 0.11], [CH-0.28, 0.05, 0.1]]) pipes.push({x:nx+dx*off, z:nz+dy*off, y:py, r, rx, rz});
+      for (const [py, r, off] of [[0.2, 0.06, 0.1], [0.36, 0.055, 0.11], [hh-0.28, 0.05, 0.1]]) pipes.push({x:nx+dx*off, z:nz+dy*off, y:py, r, rx, rz});
     }
   }});
   const ventMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.86, 0.95, 0.04), new THREE.MeshBasicMaterial({map:TEX.vent}), Math.max(1, vents.length)); ventMesh.frustumCulled = false;
@@ -457,15 +476,18 @@ function build(){
   const lampIdx = [];
   for (let y = 1; y < MH-1; y += 4) for (let x = 2; x < MW-1; x += 4) if ('.san'.includes(grid[y][x])) lampIdx.push([x,y]);
   const lampMesh = new THREE.InstancedMesh(lampGeo, lampMat, Math.max(1,lampIdx.length)); lampMesh.frustumCulled = false;
-  lampIdx.forEach(([x,y],i) => { dummy.position.set(x+.5, CH-0.1, y+.5); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); lampMesh.setMatrixAt(i, dummy.matrix); const dead = Math.random() < 0.35; col.setRGB(dead ? 0.14 : 1, dead ? 0.1 : 0.62, dead ? 0.08 : 0.3); lampMesh.setColorAt(i, col); if (!dead) LAMPS.push({x:x+.5, y:y+.5}); });
+  lampIdx.forEach(([x,y],i) => { dummy.position.set(x+.5, hAt(x,y)-0.1, y+.5); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1); dummy.updateMatrix(); lampMesh.setMatrixAt(i, dummy.matrix); const dead = Math.random() < 0.35; col.setRGB(dead ? 0.14 : 1, dead ? 0.1 : 0.62, dead ? 0.08 : 0.3); lampMesh.setColorAt(i, col); if (!dead) LAMPS.push({x:x+.5, y:y+.5, h:hAt(x,y)}); });
   scene.add(lampMesh);
   const pipeMat = lam({color:0x3a3633});
-  for (let i = 0; i < 26; i++){
-    const horiz = Math.random() < 0.5, len = 6 + Math.random()*14, r = 0.035 + Math.random()*0.05;
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), pipeMat);
-    p.position.set(2 + Math.random()*(MW-4), CH - 0.12 - Math.random()*0.15, 2 + Math.random()*(MH-4)); if (horiz) p.rotation.z = Math.PI/2; else p.rotation.x = Math.PI/2; scene.add(p);
+  for (let i = 0; i < 150; i++){
+    const horiz = Math.random() < 0.5, x0 = 1 + ((Math.random()*(MW-2))|0), y0 = 1 + ((Math.random()*(MH-2))|0);
+    if (!'.sanc'.includes(grid[y0][x0])) continue;
+    const hh = HT[y0*MW+x0], dx = horiz ? 1 : 0, dy = horiz ? 0 : 1; let x = x0, y = y0, n = 0;
+    while (n < 16 && x < MW && y < MH && '.sanc'.includes(grid[y][x]) && HT[y*MW+x] === hh){ x += dx; y += dy; n++; }
+    if (n < 4) continue;
+    const r = 0.035 + Math.random()*0.05, p = new THREE.Mesh(new THREE.CylinderGeometry(r, r, n, 8), pipeMat);
+    p.position.set(horiz ? x0 + n/2 : x0 + .5, hh - 0.12 - Math.random()*0.15, horiz ? y0 + .5 : y0 + n/2); if (horiz) p.rotation.z = Math.PI/2; else p.rotation.x = Math.PI/2; scene.add(p);
   }
-  for (const zz of [10.2, 11.8]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,44,8), pipeMat); p.rotation.z = Math.PI/2; p.position.set(MW/2, CH-0.18, zz); scene.add(p); }
   // dust motes
   const dg = new THREE.BufferGeometry(); const dp = new Float32Array(260*3); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
   DUST.base = Array.from({length:260}, () => [Math.random()*8, Math.random()*CH, Math.random()*8, (Math.random()-.5)*0.15, 0.02 + Math.random()*0.04]);
@@ -727,11 +749,11 @@ function chooseAlienStart(){
   let pick = null;
   if (cands.length){ if (loop > 1){ let b = -1; cands.forEach(w => { const s = heatNear(w[0], w[1]); if (s > b){ b = s; pick = w; } }); } else pick = cands[(Math.random()*cands.length)|0]; }
   if (!pick){ let b = -1; WPS.forEach(w => { const d = Math.hypot(w[0]-P.x, w[1]-P.y); if (d > b && bfs(P.x,P.y,w[0],w[1]).length){ b = d; pick = w; } }); }
-  pick = pick || [30,10]; A.x = pick[0] + 0.5; A.y = pick[1] + 0.5;
+  pick = pick || ASTART; A.x = pick[0] + 0.5; A.y = pick[1] + 0.5;
 }
 function startLoop(first){
   syncDoors(true);
-  const idx = lastDone(), sp = idx < 0 ? [5,5] : SP[idx]; P.x = sp[0] + 0.5; P.y = sp[1] + 0.5;
+  const idx = lastDone(), sp = idx < 0 ? START : SP[idx]; P.x = sp[0] + 0.5; P.y = sp[1] + 0.5;
   P.a = idx < 0 ? 0.2 : Math.atan2(P.y - (TL[idx][1] + 0.5), P.x - (TL[idx][0] + 0.5)); P.pitch = 0;
   P.stam = 100; P.bat = 100; P.hidden = false; P.crouch = false; P.flash = true; P.tired = false;
   chooseAlienStart(); A.state = 'patrol'; A.path = []; A.target = null; A.wait = 3; A.lost = 0; A.lockT = 0; A.seenEnter = false; A.lastSeen = null; A.stun = 0; A.dmg = 0; A.dmgMax = 100; A.fleeT = 0;
@@ -887,7 +909,7 @@ const AMMO = [], nades = [], bursts = [], D = {x:0, y:0, a:0, path:[], rep:0, ph
 function buildAmmo(){
   let n = 0;
   for (let y = 2; y < MH-2 && n < 18; y++) for (let x = 2; x < MW-2 && n < 18; x++){
-    if (grid[y][x] !== '.' || hash(x, y, 9) > 0.03) continue; if (Math.hypot(x-5.5, y-5.5) < 4) continue; if (AMMO.some(a => Math.hypot(a.x-x, a.y-y) < 4)) continue;
+    if (grid[y][x] !== '.' || hash(x, y, 9) > 0.03) continue; if (Math.hypot(x-START[0]-.5, y-START[1]-.5) < 4) continue; if (AMMO.some(a => Math.hypot(a.x-x, a.y-y) < 4)) continue;
     const kind = ['pistol','shell','frag','pistol','frag','pistol'][n % 6]; let m;
     if (kind === 'frag') m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshStandardMaterial({color:0x5f7d32, emissive:0x1d3010, roughness:0.5, metalness:0.4}));
     else m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.13), new THREE.MeshStandardMaterial({color:kind === 'shell' ? 0xb8392a : 0xc9a23c, emissive:kind === 'shell' ? 0x3a0f0a : 0x3a2c0a, roughness:0.5, metalness:0.3}));
@@ -1004,7 +1026,7 @@ function renderFrame(now){
   spot.target.position.set(cam.position.x + fx*5, cam.position.y + fy*5, cam.position.z + fz*5); spot.target.updateMatrixWorld();
   pLight.position.copy(cam.position);
   // nearest working lamps get a real light
-  lampT -= 0.016; if (lampT <= 0){ lampT = 0.3; const near = LAMPS.map(l => [Math.hypot(l.x-cx, l.y-cz), l]).sort((a,b) => a[0]-b[0]).slice(0, 3); near.forEach(([d,l],i) => lampLights[i].position.set(l.x, CH-0.1, l.y)); lampSpot.position.set(near[0][1].x, CH-0.08, near[0][1].y); lampSpot.target.position.set(near[0][1].x, 0, near[0][1].y); lampSpot.target.updateMatrixWorld(); }
+  lampT -= 0.016; if (lampT <= 0){ lampT = 0.3; const near = LAMPS.map(l => [Math.hypot(l.x-cx, l.y-cz), l]).sort((a,b) => a[0]-b[0]).slice(0, 3); near.forEach(([d,l],i) => lampLights[i].position.set(l.x, l.h-0.1, l.y)); lampSpot.position.set(near[0][1].x, near[0][1].h-0.08, near[0][1].y); lampSpot.target.position.set(near[0][1].x, 0, near[0][1].y); lampSpot.target.updateMatrixWorld(); }
   const flick = 0.75 + 0.25*Math.sin(now*23)*Math.sin(now*7.3), red = alarm ? (0.5 + 0.5*Math.sin(now*(alarm > 0.9 ? 9 : 4))) : 0;
   lampLights.forEach((l,i) => { l.color.setRGB(1, 0.69 - red*0.5, 0.44 - red*0.4); l.intensity = (0.8*flick + red*0.8)*(i === 0 ? (lampSpot.visible ? 0.35 : 1) : 0.8); });
   lampSpot.intensity = (1.5*flick + red*1.2); lampSpot.color.setRGB(1, 0.69 - red*0.5, 0.44 - red*0.4);
@@ -1093,7 +1115,7 @@ $('startBtn').onclick = showStory; $('storyNext').onclick = storyNext; $('storyS
 $('skipBtn').onclick = () => { mode = 'end'; if (!renderer && typeof THREE !== 'undefined'){ try { initThree(); build(); } catch(_){} } $('dosTag').textContent = 'RECRUITER MODE · FULL DOSSIER'; buildCards($('dosCards'), true); show('dossier'); };
 $('loopBtn').onclick = () => { loop++; $('flash').style.opacity = 1; show(null); mode = 'play'; paused = false; tone(300, 0.6, 0.05, 'sine', 0, 900); startLoop(false); last = performance.now(); lockPtr(); };
 $('againBtn').onclick = () => { Object.assign(W, {cur:'shotgun', pistol:8, shell:0, frags:1, hasSG:false}); equip('pistol'); FRAG.forEach(f => f.done = false); syncDoors(true); loop = 1; heat.fill(0); zoneSeen = {}; P.decoys = 0; PICKUPS.forEach(p => p.m.visible = true); mode = 'title'; show('title'); };
-window.__dbg = {get DR(){return DR;}, W, D, AMMO, nades, fire, throwFrag, hitAlien, startFlee, equip, updateDrone, P, A, FRAG, grid, K, update, renderFrame, begin, interact, caught, syncDoors, get mode(){return mode;}, get dead(){return dead;}, get loop(){return loop;}, get quality(){return quality;}, get renderer(){return renderer;}, setQuality, POST};
+window.__dbg = {get DR(){return DR;}, W, D, AMMO, nades, fire, throwFrag, hitAlien, startFlee, equip, updateDrone, P, A, FRAG, grid, K, update, renderFrame, begin, interact, caught, syncDoors, get mode(){return mode;}, get dead(){return dead;}, get loop(){return loop;}, get quality(){return quality;}, get renderer(){return renderer;}, setQuality, POST, bfs, tileAt, TL, ZONES, hAt, MW, MH, HT, SP, START, ASTART, DOORS, LAMPS, heat};
 </script>
 </body>
 </html>
